@@ -189,6 +189,10 @@ label.dl{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(-
 label.dl input{font-size:16px;font-weight:500;margin:0 0 10px}
 dialog{max-height:90vh;overflow:auto}
 .welcome{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.bkstatus{display:none;overflow-wrap:anywhere;font-size:13px;line-height:1.45;padding:10px 12px;border-radius:12px;margin:0 0 12px;border:1px solid var(--border);background:var(--card2)}
+.bkstatus.show{display:block}
+.bkstatus.ok{border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.10)}
+.bkstatus.err{border-color:rgba(251,191,36,.55);background:rgba(251,191,36,.12)}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--card2);border:1px solid var(--border);
   padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:60;box-shadow:var(--shadow);max-width:90vw}
 :root:not([data-theme="light"]) .toast{background:#1b2140}
@@ -261,7 +265,7 @@ svg text{font-family:inherit}
 </dialog>
 <dialog id="dlgExport"></dialog>
 <dialog id="dlgBackup"></dialog>
-<input type="file" id="fileImport" accept=".json,application/json,text/plain,application/octet-stream" hidden>
+<input type="file" id="fileImport" accept=".json,.txt,application/json,text/plain,application/octet-stream" hidden>
 <div class="toast" id="msg" role="status" aria-live="polite"></div>
 <script>
 /* ======================= KONSTANTEN & HILFSFUNKTIONEN ======================= */
@@ -269,7 +273,6 @@ const MONTHS=["Januar","Februar","März","April","Mai","Juni","Juli","August","S
 const MONTHS_S=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
 const STORE_KEY="euer-wallbox-dashboard-v3";
 const INPUT_KEYS=["pub","priv","pv","fremd","sonstige","cocharge","sessions","auswaerts","miete","sonder","verkauf","komplett","km"];
-
 const fmtEUR=new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR",minimumFractionDigits:2,maximumFractionDigits:2});
 const fmtNum=(d)=>new Intl.NumberFormat("de-DE",{minimumFractionDigits:0,maximumFractionDigits:d});
 function fmt(v,type){
@@ -303,7 +306,6 @@ const cum=(a)=>{let s=0;return a.map(x=>s+=(isFinite(x)?x:0));};
 const div=(a,b)=>(b?a/b:NaN);
 const blank12=()=>Array(12).fill("");
 const arr=(a)=>a.map(x=>x===null||x===undefined?"":String(x));
-
 /* ======================= DATENMODELL ======================= */
 function defaultParams(){
   return {priceA:0.2498,labelA:"Strompreis 1",priceB:0.2498,labelB:"Strompreis 2",switchMonth:5,
@@ -375,7 +377,6 @@ function calcFinanzamt(state,yearKey){
   F.T=T;
   return F;
 }
-
 /* ======================= ZUSTAND / SPEICHERN ======================= */
 let state, storageOK=true;
 function load(){
@@ -416,21 +417,28 @@ function save(){
 }
 function setSaveState(t){const el=document.getElementById("saveState");if(el)el.textContent=t;}
 function yearKeys(s){return Object.keys((s||state).years).sort((a,b)=>Number(a)-Number(b));}
-function toast(t){const m=document.getElementById("msg");m.textContent=t;m.classList.add("show");setTimeout(()=>m.classList.remove("show"),2200);}
+/* Hinweis-Einblendung: liegt ein Dialog offen, wird die Meldung IN den Dialog gehängt,
+   sonst verdeckt der Dialog-Hintergrund die Meldung (Ursache „es passiert nichts“). */
+let toastTimer=0;
+function toast(t){
+  const m=document.getElementById("msg"), open=document.querySelector("dialog[open]");
+  const host=open||document.body; if(m.parentNode!==host) host.appendChild(m);
+  m.textContent=t;m.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{m.classList.remove("show");if(m.parentNode!==document.body)document.body.appendChild(m);},2600);
+}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-
 /* ======================= EXPORT / IMPORT ======================= */
 function download(name,content,mime){
-  const blob=new Blob([content],{type:mime});
+  const blob=content instanceof Blob?content:new Blob([content],{type:mime});
   if(window.navigator&&window.navigator.msSaveOrOpenBlob){window.navigator.msSaveOrOpenBlob(blob,name);return;}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
-  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
 }
 function stamp(){const d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");}
 function importFile(file){
   const r=new FileReader();
   r.onload=()=>{
-    try{const s=JSON.parse(r.result);if(!s||typeof s.years!=="object"||!Object.keys(s.years).length)throw 0;
+    try{const s=JSON.parse(String(r.result).replace(/^\uFEFF/,"").trim());if(!s||typeof s.years!=="object"||!Object.keys(s.years).length)throw 0;
       const info="Sicherung"+(s.savedAt?" vom "+fmtDate(s.savedAt):"")+"\nEnthaltene Jahre: "+Object.keys(s.years).sort().join(", ");
       if(!confirm(info+"\n\nAktuelle Daten auf diesem Gerät durch diese Sicherung ersetzen?"))return;
       const keep={active:state.active,ui:state.ui};
@@ -438,7 +446,7 @@ function importFile(file){
       lastDataStr=dataOf(state);const now=Date.now();
       state.meta={updatedAt:now,backupAt:s.savedAt?new Date(s.savedAt).getTime():now,backupOf:now};
       persistLocal();updateBackupState();render();toast("Sicherung geladen");}
-    catch(e){alert("Die Datei ist keine gültige Sicherung dieses Dashboards.");}
+    catch(e){alert("Die Datei ist keine gültige Sicherung dieses Dashboards.\n\nBitte eine Datei „EUER_Wallbox_Sicherung_….txt“ oder „….json“ auswählen.");}
   };
   r.readAsText(file);
 }
@@ -591,15 +599,17 @@ function openExportDialog(){
   const sh=d.querySelector("#expShare"); if(sh) sh.addEventListener("click",()=>run(true));
   d.showModal();
 }
-
 function dataOf(s){return JSON.stringify({version:1,years:s.years});}
 function hasRealData(s){
   return Object.values(s.years||{}).some(y=>INPUT_KEYS.some(k=>k!=="miete"&&(y.rows[k]||[]).some(v=>String(v).trim()!==""))||(y.fa||[]).some(r=>r.vals.some(v=>String(v).trim()!=="")));
 }
 /* ======================= SICHERUNG (OneDrive über Android-Teilen / Speichern-Dialog) ======================= */
+/* Android-Chrome lässt beim Teilen nur bestimmte Dateitypen zu – .json gehört NICHT dazu.
+   Deshalb wird zum Teilen eine .txt-Datei (Inhalt identisch, JSON) verwendet. */
 const BK_REMIND_DAYS=7;
 function backupJson(){return JSON.stringify({version:1,app:"EÜR Wallbox",savedAt:new Date().toISOString(),years:state.years},null,1);}
-function backupName(){return `EUER_Wallbox_Sicherung_${stamp()}.json`;}
+function backupName(ext){return `EUER_Wallbox_Sicherung_${stamp()}.${ext||"json"}`;}
+function shareFile(json){return new File([json],backupName("txt"),{type:"text/plain"});}
 function changedSinceBackup(){return hasRealData(state)&&(state.meta.updatedAt||0)>(state.meta.backupOf||0);}
 function backupDue(){return changedSinceBackup()&&(!state.meta.backupAt||Date.now()-state.meta.backupAt>BK_REMIND_DAYS*864e5);}
 function fmtDate(t){return new Date(t).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"});}
@@ -611,14 +621,22 @@ function updateBackupState(){
   else if(hasRealData(state)) s+=" · ⚠ noch keine Sicherung";
   setSaveState(s);
 }
+function canShareBackup(){
+  try{return !!(navigator.share&&navigator.canShare&&window.File&&navigator.canShare({files:[shareFile("{}")]}));}catch(e){return false;}
+}
+function bkStatus(html,kind){
+  const el=document.getElementById("bkStatus"); if(!el) return;
+  el.className="bkstatus show "+(kind||""); el.innerHTML=html;
+}
 function openBackupDlg(){
   const d=document.getElementById("dlgBackup"), m=state.meta;
-  const canShare=!!(navigator.canShare&&window.File&&navigator.canShare({files:[new File(["{}"],"t.json",{type:"application/json"})]}));
+  const canShare=canShareBackup();
   const canPick=!!window.showSaveFilePicker;
   const last=m.backupAt?`Letzte Sicherung: <b style="color:var(--text)">${fmtDate(m.backupAt)}</b>${changedSinceBackup()?" – seitdem geändert":" – aktuell"}`:"Noch keine Sicherung erstellt.";
   d.innerHTML=`<h3>Sicherung in OneDrive</h3>
     <div class="muted" style="font-size:13px;margin-bottom:12px">${last}</div>
-    ${canShare?`<div style="font-size:13px;margin-bottom:12px"><b>So geht’s am Handy:</b> „In OneDrive sichern“ tippen → <b>OneDrive</b> wählen → Ordner (z. B. <i>EÜR Wallbox</i>) auswählen → Häkchen/Hochladen.</div>`:""}
+    <div class="bkstatus" id="bkStatus" role="status" aria-live="polite"></div>
+    ${canShare?`<div style="font-size:13px;margin-bottom:12px"><b>So geht’s am Handy:</b> „In OneDrive sichern“ tippen → <b>OneDrive</b> wählen → Ordner (z. B. <i>EÜR Wallbox</i>) auswählen → Hochladen.<div class="muted" style="font-size:12px;margin-top:4px">Die Datei endet auf <b>.txt</b> – das ist gewollt, damit Android sie teilen darf. Laden funktioniert ganz normal.</div></div>`:""}
     ${canPick&&!canShare?`<div style="font-size:13px;margin-bottom:12px">Im Speichern-Dialog deinen <b>OneDrive</b>-Ordner (z. B. <i>OneDrive › EÜR Wallbox</i>) auswählen.</div>`:""}
     <div style="display:flex;flex-direction:column;gap:8px">
       ${canShare?`<button class="btn primary" type="button" data-b="share">In OneDrive sichern</button>`:""}
@@ -628,24 +646,40 @@ function openBackupDlg(){
   d.querySelectorAll("[data-b]").forEach(b=>b.addEventListener("click",()=>backupAction(b.dataset.b)));
   if(!d.open) d.showModal();
 }
+const DL_HINT="Danach in der <b>OneDrive</b>-App: <b>+</b> → <b>Hochladen</b> → Ordner <b>Downloads</b> → Sicherungsdatei wählen.";
 async function backupAction(a){
-  const d=document.getElementById("dlgBackup"), name=backupName(), json=backupJson();
+  const d=document.getElementById("dlgBackup"), json=backupJson();
   if(a==="close"){d.close();return;}
   if(a==="share"){
-    const f=new File([json],name,{type:"application/json"});
-    try{await navigator.share({files:[f],title:name});d.close();markBackup();toast("Sicherung übergeben – Upload in OneDrive prüfen");}
-    catch(e){if(e&&e.name==="AbortError")return;toast("Teilen nicht möglich – bitte „Herunterladen“ nutzen");}
+    const f=shareFile(json);
+    try{
+      if(!navigator.share) throw Object.assign(new Error("Teilen wird von diesem Browser nicht unterstützt"),{name:"NotSupportedError"});
+      await navigator.share({files:[f],title:f.name});
+      markBackup();
+      bkStatus(`✓ Sicherung <b>${esc(f.name)}</b> an die gewählte App übergeben.<br>Bitte in OneDrive kurz prüfen, ob die Datei angekommen ist.`,"ok");
+    }catch(e){
+      if(e&&e.name==="AbortError"){bkStatus("Teilen abgebrochen – es wurde nichts gespeichert.","");return;}
+      // Ersatzweg: direkt herunterladen (noch innerhalb der Nutzer-Aktion)
+      const name=backupName("json");
+      try{download(name,json,"application/json");markBackup();
+        bkStatus(`Android hat das Teilen abgelehnt (${esc((e&&(e.name||e.message))||"unbekannter Fehler")}).<br>Die Sicherung wurde stattdessen als <b>${esc(name)}</b> in <b>Downloads</b> gespeichert.<br>${DL_HINT}`,"err");}
+      catch(e2){bkStatus(`Teilen und Herunterladen sind fehlgeschlagen (${esc(e2.message||e2)}). Bitte am PC sichern.`,"err");}
+    }
     return;
   }
   if(a==="pick"){
-    try{const h=await window.showSaveFilePicker({suggestedName:name,types:[{description:"EÜR Wallbox Sicherung",accept:{"application/json":[".json"]}}]});
-      const w=await h.createWritable();await w.write(json);await w.close();d.close();markBackup();toast("Sicherung gespeichert");}
-    catch(e){if(e&&e.name==="AbortError")return;toast("Speichern fehlgeschlagen: "+e.message);}
+    try{const h=await window.showSaveFilePicker({suggestedName:backupName("json"),types:[{description:"EÜR Wallbox Sicherung",accept:{"application/json":[".json"]}}]});
+      const w=await h.createWritable();await w.write(json);await w.close();markBackup();
+      bkStatus("✓ Sicherung gespeichert.","ok");}
+    catch(e){if(e&&e.name==="AbortError")return;bkStatus("Speichern fehlgeschlagen: "+esc(e.message||e)+"<br>Bitte „Herunterladen“ nutzen.","err");}
     return;
   }
-  if(a==="dl"){download(name,json,"application/json");d.close();markBackup();toast("Sicherung heruntergeladen");}
+  if(a==="dl"){
+    const name=backupName("json");
+    download(name,json,"application/json");markBackup();
+    bkStatus(`✓ Sicherung <b>${esc(name)}</b> in <b>Downloads</b> gespeichert.<br>${DL_HINT}`,"ok");
+  }
 }
-
 /* ======================= OBERFLÄCHE ======================= */
 const ICON={
   home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>',
@@ -664,7 +698,6 @@ const ICON={
 };
 const VIEWS=[["uebersicht","Übersicht","home"],["erfassung","Erfassen","edit"],["rechnung","Rechnung","table"],["finanzamt","Finanzamt","tax"],["vergleich","Vergleich","cmp"]];
 const C={pos:"var(--pos)",neg:"var(--neg)",acc:"var(--acc)",acc2:"var(--acc2)",warn:"var(--warn)",blue:"var(--blue)"};
-
 function ui(){state.ui=state.ui||{};return state.ui;}
 function curYear(){
   const ks=yearKeys();
@@ -678,7 +711,6 @@ function applyTheme(){
   document.querySelector('meta[name=theme-color]').setAttribute("content",t==="light"?"#f2f5fb":"#0b1020");
   document.getElementById("btnTheme").innerHTML=t==="light"?ICON.moon:ICON.sun;
 }
-
 /* ---------- Kopf: Jahre, Ansichten, Menü ---------- */
 function renderChrome(){
   const yk=curYear(), keys=yearKeys();
@@ -730,7 +762,6 @@ function addYear(){
   save(); render(); toast("Jahr "+yr+" angelegt");
   return true;
 }
-
 /* ---------- Haupt-Render ---------- */
 function render(){
   applyTheme(); chartSize(); renderChrome();
@@ -754,7 +785,6 @@ function fitText(root){
   });
 }
 let fitRaf=0;function fitSoon(){cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(()=>fitText(document));}
-
 /* ---------- Übersicht ---------- */
 function signCls(v){return isFinite(v)?(v<-0.004?"neg":"pos"):"";}
 function kpi(l,v,type,color,sub){
@@ -772,7 +802,7 @@ function ring(pct){
 function renderOverview(view,yk){
   const y=state.years[yk], R=calcRechnung(y), F=calcFinanzamt(state,yk), T=R.T;
   const filled=R.kwh.filter(v=>v>0).length;
-  const welcome=!hasRealData(state)?`<div class="card" style="margin-bottom:14px"><h2>👋 Willkommen</h2><div class="muted" style="font-size:13px">Noch keine Daten vorhanden. Lade deine Sicherung (JSON) aus OneDrive oder aus der bisherigen Version.</div>
+  const welcome=!hasRealData(state)?`<div class="card" style="margin-bottom:14px"><h2>👋 Willkommen</h2><div class="muted" style="font-size:13px">Noch keine Daten vorhanden. Lade deine Sicherung (.txt oder .json) aus OneDrive oder aus der bisherigen Version.</div>
     <div class="welcome"><button type="button" class="btn primary" id="wImport">Sicherung aus OneDrive laden</button></div></div>`
    :backupDue()?`<div class="card due" style="margin-bottom:14px"><h2>☁ Sicherung empfohlen</h2><div class="muted" style="font-size:13px">${state.meta.backupAt?"Letzte Sicherung am "+fmtDate(state.meta.backupAt)+" – seitdem wurden Daten geändert.":"Es wurde noch keine Sicherung erstellt."} Speichere eine Sicherung in OneDrive, damit beim Handywechsel nichts verloren geht.</div>
     <div class="welcome"><button type="button" class="btn primary" id="wBackup">Jetzt in OneDrive sichern</button></div></div>`:"";
@@ -813,7 +843,6 @@ function renderOverview(view,yk){
   const wb=document.getElementById("wBackup"); if(wb) wb.addEventListener("click",openBackupDlg);
   const wi=document.getElementById("wImport"); if(wi) wi.addEventListener("click",()=>document.getElementById("fileImport").click());
 }
-
 /* ---------- Erfassung (handyfreundlich, Monat für Monat) ---------- */
 function monthHasData(y,m){return INPUT_KEYS.some(k=>k!=="miete"&&String(y.rows[k][m]).trim()!=="");}
 function renderEntry(view,yk){
@@ -877,7 +906,6 @@ function renderEntry(view,yk){
   });
   results();
 }
-
 /* ---------- Tabellenbausteine ---------- */
 const TONE={in:"var(--warn)",grey:"var(--muted)",red:"var(--neg)",green:"var(--pos)",blue:"var(--blue)",plain:"transparent",acc:"var(--acc2)"};
 function headRow(){return `<tr><th class="lbl">Beschreibung</th>${MONTHS.map(m=>`<th>${m}</th>`).join("")}<th>Jahr</th></tr>`;}
@@ -922,7 +950,6 @@ function fillOutputs(root,data,typeMap){
     td.classList.toggle("pos",type==="eur"&&isFinite(src)&&src>0.004&&/guv|gesamt|euer/i.test(k));
   });
 }
-
 /* ---------- EÜR Rechnung ---------- */
 function renderRechnung(view,yk){
   const y=state.years[yk], p=y.params;
@@ -1014,7 +1041,6 @@ function wireParams(view,yk){
   const note=document.getElementById("note");
   if(note) note.addEventListener("input",()=>{y.note=note.value;save();});
 }
-
 /* ---------- EÜR Finanzamt ---------- */
 function renderFinanzamt(view,yk){
   const y=state.years[yk], p=y.params, F0=calcFinanzamt(state,yk);
@@ -1063,7 +1089,6 @@ function renderFinanzamt(view,yk){
     if(confirm(`Zeile „${y.fa[i].name}“ löschen?`)){y.fa.splice(i,1);save();render();}}));
   document.getElementById("btnAddFa").addEventListener("click",()=>{y.fa.push({name:"Neue Betriebsausgabe",vals:blank12()});save();render();});
 }
-
 /* ---------- Jahresvergleich ---------- */
 function cmpSelection(all){
   let sel=Array.isArray(ui().cmpYears)?ui().cmpYears.filter(k=>all.includes(k)):null;
@@ -1097,7 +1122,6 @@ function renderCompare(view){
     setSel(list);}));
   view.querySelectorAll("[data-q]").forEach(b=>b.addEventListener("click",()=>setSel(b.dataset.q==="all"?all.slice():all.slice(-Number(b.dataset.q)))));
 }
-
 /* ======================= DIAGRAMME (SVG) ======================= */
 let CW=640,CH=290,PL=62,PR=12,PT=16,PB=50;
 function chartSize(){const s=window.innerWidth<600;CW=s?380:640;CH=s?270:290;PL=s?54:62;}
@@ -1164,7 +1188,6 @@ function spark(d){
     <line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--grid)" stroke-dasharray="3 4"/>
     <path d="M0,${y(0)} L${pts} L${W},${y(0)} Z" fill="url(#spa)"/><path d="M${pts}" fill="none" stroke="url(#spk)" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>`;
 }
-
 /* ---------- EÜR Finanzamt: Bestandteile bis zur EÜR 2 ---------- */
 const EXP_COLORS=["#fb923c","#f472b6","#c084fc","#94a3b8","#e879f9","#f43f5e","#2dd4bf","#facc15"];
 /* Liefert die Bestandteile (Vorzeichen: + Einnahme, − Kosten) je Monat */
