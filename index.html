@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>EÜR Wallbox</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{
+  --bg:#0b1020;--bg-a:rgba(34,211,238,.16);--bg-b:rgba(167,139,250,.16);
+  --card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--border:rgba(255,255,255,.10);
+  --text:#e8ecf6;--muted:#93a0b8;--acc:#22d3ee;--acc2:#a78bfa;--pos:#34d399;--neg:#f87171;--warn:#fbbf24;--blue:#60a5fa;
+  --in:rgba(251,191,36,.09);--in-b:rgba(251,191,36,.45);--grid:rgba(255,255,255,.08);--zero:rgba(255,255,255,.35);
+  --shadow:0 10px 30px rgba(0,0,0,.35);--nav:rgba(13,18,36,.82);
+}
+:root[data-theme="light"]{
+  --bg:#f2f5fb;--bg-a:rgba(8,145,178,.10);--bg-b:rgba(124,58,237,.10);
+  --card:rgba(255,255,255,.85);--card2:#fff;--border:#e2e7f0;
+  --text:#111827;--muted:#64748b;--acc:#0891b2;--acc2:#7c3aed;--pos:#059669;--neg:#dc2626;--warn:#d97706;--blue:#2563eb;
+  --in:rgba(245,158,11,.10);--in-b:rgba(217,119,6,.5);--grid:#e8ecf3;--zero:#94a3b8;
+  --shadow:0 8px 24px rgba(15,23,42,.08);--nav:rgba(255,255,255,.9);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:14px;color:var(--text);
+  background:radial-gradient(1200px 600px at 0% -10%,var(--bg-a),transparent 60%),radial-gradient(900px 500px at 110% 0%,var(--bg-b),transparent 60%),var(--bg);
+  background-attachment:fixed;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{max-width:1500px;margin:0 auto;padding:0 18px calc(40px + env(safe-area-inset-bottom))}
+.top{position:sticky;top:0;z-index:20;padding:12px 0 10px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.top-row{display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 6px 18px rgba(34,211,238,.35)}
+.mark svg{width:22px;height:22px}
+.brand h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+.brand .sub{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grow{flex:1}
+.icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none}
+.icon-btn:hover{background:var(--card2)}
+.icon-btn svg{width:20px;height:20px}
+.years{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.years::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 15px;border-radius:999px;border:1px solid var(--border);background:var(--card);cursor:pointer;font-weight:600;white-space:nowrap}
+.chip.active{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0b1020;border-color:transparent;box-shadow:0 4px 14px rgba(34,211,238,.3)}
+.chip.add{border-style:dashed;color:var(--acc)}
+.views{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--border);margin:8px 0 4px;width:max-content;max-width:100%}
+.views button{display:flex;align-items:center;gap:7px;border:0;background:transparent;padding:8px 14px;border-radius:10px;cursor:pointer;color:var(--muted);font-weight:600}
+.views button svg{width:18px;height:18px}
+.views button.active{background:var(--card2);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}
+.views button.active svg{color:var(--acc)}
+main{padding-top:10px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:var(--shadow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card h2{font-size:14px;margin:0 0 12px;font-weight:650;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 .pill{font-size:11px;color:var(--muted);font-weight:500;margin-left:auto}
+.muted{color:var(--muted)} .pos{color:var(--pos)} .neg{color:var(--neg)}
+.grid{display:grid;gap:14px}
+.grid>*{min-width:0}
+.g-hero{grid-template-columns:1.6fr 1fr;margin-bottom:14px}
+.g-kpi{grid-template-columns:repeat(4,1fr);margin-bottom:14px}
+.g-2{grid-template-columns:1fr 1fr}
+.hero .lbl{font-size:12.5px;color:var(--muted)}
+.hero .big{font-size:38px;font-weight:800;letter-spacing:-.5px;margin:4px 0 2px}
+.hero .row{display:flex;gap:18px;flex-wrap:wrap;margin-top:6px;font-size:12.5px}
+.hero .row b{font-size:15px;display:block;white-space:nowrap;overflow:hidden;max-width:100%}
+.hero .row>div{min-width:0;max-width:100%}
+.hero{min-width:0;overflow:hidden}.hero .big{white-space:nowrap;overflow:hidden;max-width:100%}
+.ringwrap{display:flex;align-items:center;gap:16px}
+.ring{width:120px;height:120px;flex:none}
+.kpi .l{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.kpi .l i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.kpi{min-width:0;overflow:hidden}
+.kpi .v{font-size:21px;font-weight:750;margin-top:6px;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;max-width:100%}
+.kpi .s{font-size:11.5px;color:var(--muted);margin-top:2px}
+.months{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.months::-webkit-scrollbar{display:none}
+.mchip{flex:none;min-width:52px;padding:8px 10px 6px;border-radius:12px;border:1px solid var(--border);background:var(--card);cursor:pointer;text-align:center;font-weight:600;position:relative}
+.mchip small{display:block;height:6px;margin-top:4px}
+.mchip small::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:transparent;vertical-align:top}
+.mchip.has small::after{background:var(--pos)}
+.mchip.active{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0b1020;border-color:transparent}
+.mchip.active.has small::after{background:#0b1020}
+.mhead{display:flex;align-items:center;gap:10px;margin:6px 0 12px}
+.mhead h2{margin:0;font-size:20px}
+.g-entry{grid-template-columns:1.5fr 1fr;align-items:start}
+.fgroup{margin-bottom:14px}
+.fgroup:last-child{margin-bottom:0}
+.fgroup h3{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:0 0 10px;font-weight:650}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;align-items:end}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label{font-size:12.5px;color:var(--muted)}
+.inwrap{display:flex;align-items:center;border:1px solid var(--border);background:var(--in);border-radius:12px;padding:0 12px;transition:border-color .15s,box-shadow .15s}
+.inwrap:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px rgba(34,211,238,.18)}
+.inwrap.err{border-color:var(--neg);box-shadow:0 0 0 3px rgba(248,113,113,.18)}
+.inwrap input{flex:1;min-width:0;width:100%;border:0;background:transparent;padding:11px 0;font-size:16px;font-weight:600;outline:none;text-align:right}
+.inwrap span{font-size:12px;color:var(--muted);margin-left:8px;flex:none}
+.calc-hint{font-size:11px;color:var(--muted);min-height:14px;text-align:right}
+.res-list{display:flex;flex-direction:column;gap:2px}
+.res{display:flex;justify-content:space-between;align-items:baseline;padding:9px 2px;border-bottom:1px dashed var(--border)}
+.res:last-child{border-bottom:0}
+.res span{color:var(--muted);font-size:13px}
+.res b{font-size:15px;white-space:nowrap;overflow:hidden;max-width:62%;text-align:right;flex:none}
+.res{gap:10px}.res span{min-width:0}
+.res.main b{font-size:20px}
+.sticky-res{position:sticky;top:150px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:0 0 10px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend span.nob::before{display:none}
+.legend span::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--c);border:1px solid var(--border)}
+/* Diagramm-Legende (HTML, bricht am Handy um) */
+.hleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin-top:8px}
+.hleg span{display:flex;align-items:center;gap:6px}
+.hleg i{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.hleg i.ln{height:3px;border-radius:2px;width:14px}
+.hleg i.dot{border-radius:50%}
+.tablewrap{overflow-x:auto;border-radius:16px;border:1px solid var(--border);background:var(--card);-webkit-overflow-scrolling:touch}
+table.sheet{border-collapse:separate;border-spacing:0;width:100%;min-width:1180px;font-variant-numeric:tabular-nums}
+table.sheet th,table.sheet td{padding:6px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--grid)}
+table.sheet thead th{position:sticky;top:0;background:var(--card2);font-size:12px;color:var(--muted);font-weight:650;z-index:2;text-align:center}
+table.sheet .lbl{position:sticky;left:0;z-index:1;text-align:left;min-width:270px;max-width:300px;white-space:normal;font-weight:600;background:var(--bg);border-left:3px solid var(--tone,transparent)}
+:root[data-theme="light"] table.sheet .lbl{background:#fff}
+table.sheet thead .lbl{z-index:3;background:var(--card2)}
+:root:not([data-theme="light"]) table.sheet thead .lbl{background:#151a2e}
+table.sheet td.tot{font-weight:750;background:rgba(127,127,127,.06)}
+table.sheet tr.sec td{background:transparent;color:var(--acc);font-size:11.5px;text-transform:uppercase;letter-spacing:.8px;padding-top:14px;font-weight:700;border-bottom:1px solid var(--border)}
+table.sheet tr.sec td.lbl{background:var(--bg)}
+:root[data-theme="light"] table.sheet tr.sec td.lbl{background:#fff}
+table.sheet tr.res-row td{font-weight:700}
+table.sheet tr:hover td:not(.lbl){background:rgba(127,127,127,.06)}
+td.cell-in{padding:2px!important;background:var(--in)}
+td.cell-in input{width:100%;min-width:84px;border:1px solid transparent;border-radius:8px;background:transparent;text-align:right;padding:5px 6px;outline:none}
+td.cell-in input:focus{border-color:var(--acc);background:var(--card2)}
+td.cell-in input.err{border-color:var(--neg)}
+td.cell-in input.expr{font-style:italic;color:var(--acc)}
+input.name{width:100%;border:1px dashed var(--border);background:transparent;border-radius:8px;padding:4px 6px;font-weight:600}
+.btn{border:1px solid var(--border);background:var(--card);padding:8px 14px;border-radius:12px;cursor:pointer;font-weight:600}
+.btn:hover{background:var(--card2)}
+.btn.primary{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0b1020;border-color:transparent}
+.btn.danger{color:var(--neg)}
+.btn.sm{padding:4px 10px;font-size:12px;border-radius:9px}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:var(--card2);border:1px solid var(--border);margin-left:auto}
+.seg button{border:0;background:transparent;padding:4px 10px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted)}
+.seg button.active{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0b1020}
+details.params{margin-top:14px}
+details.params summary{cursor:pointer;font-weight:650;list-style:none;display:flex;align-items:center;gap:8px}
+details.params summary::-webkit-details-marker{display:none}
+details.params summary::after{content:"▾";margin-left:auto;color:var(--muted);transition:transform .2s}
+details.params[open] summary::after{transform:rotate(180deg)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px 16px;margin-top:14px}
+.pgrid label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}
+.pgrid input[type=text],.pgrid input[type=number],.pgrid select,textarea{padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--card2);color:var(--text);font-size:14px}
+.pgrid .chk{flex-direction:row;align-items:center;gap:10px;color:var(--text);font-size:13px}
+.chk input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+textarea{width:100%;min-height:80px;margin-top:6px}
+.warn{background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.4);padding:10px 14px;border-radius:12px;margin-bottom:12px;font-size:13px}
+table.cmp{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+table.cmp th,table.cmp td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;white-space:normal}
+table.cmp th{color:var(--muted);font-size:12px}
+.menu{position:absolute;right:0;top:48px;min-width:250px;background:var(--card2);border:1px solid var(--border);border-radius:16px;padding:6px;box-shadow:var(--shadow);display:none;z-index:40}
+:root:not([data-theme="light"]) .menu{background:#151a2e}
+.menu.open{display:block}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:11px 12px;border-radius:10px;cursor:pointer;text-align:left}
+.menu button:hover{background:var(--card)}
+.menu button svg{width:18px;height:18px;color:var(--acc)}
+.menu hr{border:0;border-top:1px solid var(--border);margin:4px 6px}
+.menu .info{font-size:11.5px;color:var(--muted);padding:6px 12px 8px}
+dialog{border:1px solid var(--border);border-radius:20px;background:var(--bg);color:var(--text);padding:22px;width:min(380px,92vw);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}
+dialog h3{margin:0 0 6px}
+dialog input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--card2);font-size:18px;font-weight:700;margin:12px 0}
+.dlg-actions{display:flex;gap:8px;justify-content:flex-end}
+.ysel{display:flex;flex-wrap:wrap;gap:8px}
+.ychk{position:relative;cursor:pointer}
+.ychk input{position:absolute;opacity:0;width:1px;height:1px}
+.ychk span{display:inline-block;padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--card);font-weight:600}
+.ychk input:checked+span{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0b1020;border-color:transparent}
+.ychk input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.cmpbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+#btnBackup{position:relative}
+#btnBackup[data-due="1"]::after{content:"";position:absolute;right:6px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 2px var(--bg)}
+.due{border-color:var(--warn)!important}
+label.dl{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+label.dl input{font-size:16px;font-weight:500;margin:0 0 10px}
+dialog{max-height:90vh;overflow:auto}
+.welcome{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--card2);border:1px solid var(--border);
+  padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:60;box-shadow:var(--shadow);max-width:90vw}
+:root:not([data-theme="light"]) .toast{background:#1b2140}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+svg text{font-family:inherit}
+.chart{width:100%;height:auto;display:block}
+.fadein{animation:fi .35s ease}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (max-width:860px){
+  .app{padding:0 12px calc(92px + env(safe-area-inset-bottom))}
+  .views{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));margin:0;width:auto;z-index:30;justify-content:space-around;
+    background:var(--nav);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:20px;box-shadow:var(--shadow)}
+  .views button{flex-direction:column;gap:3px;padding:7px 4px;font-size:10.5px;flex:1}
+  .views button svg{width:22px;height:22px}
+  .views button.active{background:transparent;box-shadow:none;color:var(--acc)}
+  .g-hero,.g-2,.g-entry{grid-template-columns:1fr}
+  .g-kpi{grid-template-columns:1fr 1fr}
+  .hero .big{font-size:32px}
+  .ring{width:96px;height:96px}
+  .kpi .v{font-size:clamp(14px,4.6vw,18px)}
+  .g-kpi{gap:10px}
+  .kpi{padding:12px}
+  .hero .row{gap:10px 16px}
+  .card{padding:14px;border-radius:16px}
+  .fields{grid-template-columns:1fr 1fr}
+  .sticky-res{position:static}
+  table.sheet{min-width:1000px;font-size:12.5px}
+  table.sheet .lbl{min-width:140px;max-width:150px;font-size:12px}
+  td.cell-in input{min-width:74px}
+  .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+  .brand .sub{display:none}
+}
+@media (max-width:380px){.fields{grid-template-columns:1fr}}
+@media print{
+  :root{--bg:#fff;--card:#fff;--card2:#fff;--text:#000;--muted:#444;--border:#ccc;--grid:#ddd;--in:#fff8e1}
+  body{background:#fff}.top .icon-btn,.views,.years .add,details.params,.noprint{display:none!important}
+  .top{position:static}.tablewrap{overflow:visible}table.sheet{min-width:0;font-size:8.5px}table.sheet .lbl{min-width:130px}
+  .card{box-shadow:none;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="top-row">
+      <div class="brand">
+        <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#0b1020" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+        <div style="min-width:0"><h1>EÜR Wallbox</h1><div class="sub" id="saveState">Einnahmen-Überschuss-Rechnung · OHS 3</div></div>
+      </div>
+      <div class="grow"></div>
+      <button class="icon-btn" type="button" id="btnBackup" aria-label="Sicherung in OneDrive" title="Sicherung in OneDrive" data-due="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H8a5 5 0 1 1 1.4-9.8A6 6 0 0 1 21 11.5 3.8 3.8 0 0 1 17.5 19z"/><path d="M12 16v-5M9.5 13.5 12 11l2.5 2.5"/></svg></button>
+      <button class="icon-btn" type="button" id="btnTheme" aria-label="Hell/Dunkel umschalten" title="Hell/Dunkel"></button>
+      <div style="position:relative">
+        <button class="icon-btn" type="button" id="btnMenu" aria-label="Menü" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+        <div class="menu" id="menu" role="menu"></div>
+      </div>
+    </div>
+    <div class="years" id="years"></div>
+  </header>
+  <nav class="views" id="views"></nav>
+  <main id="main"></main>
+</div>
+<dialog id="dlgYear">
+  <form method="dialog" id="formYear">
+    <h3>Neues Jahr anlegen</h3>
+    <div class="muted" style="font-size:13px">Parameter und Miete werden aus dem Vorjahr übernommen.</div>
+    <input id="newYear" type="number" inputmode="numeric" min="2000" max="2100" aria-label="Jahr">
+    <div class="dlg-actions"><button class="btn" type="button" id="dlgCancel">Abbrechen</button><button class="btn primary" type="submit">Anlegen</button></div>
+  </form>
+</dialog>
+<dialog id="dlgExport"></dialog>
+<dialog id="dlgBackup"></dialog>
+<input type="file" id="fileImport" accept=".json,application/json,text/plain,application/octet-stream" hidden>
+<div class="toast" id="msg" role="status" aria-live="polite"></div>
+<script>
+/* ======================= KONSTANTEN & HILFSFUNKTIONEN ======================= */
+const MONTHS=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+const MONTHS_S=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+const STORE_KEY="euer-wallbox-dashboard-v3";
+const INPUT_KEYS=["pub","priv","pv","fremd","sonstige","cocharge","sessions","auswaerts","miete","sonder","verkauf","komplett","km"];
+
+const fmtEUR=new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR",minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtNum=(d)=>new Intl.NumberFormat("de-DE",{minimumFractionDigits:0,maximumFractionDigits:d});
+function fmt(v,type){
+  if(v===null||v===undefined||!isFinite(v)) return "–";
+  if(Math.abs(v)<0.005) v=0;
+  if(type==="eur") return fmtEUR.format(v);
+  if(type==="kwh") return fmtNum(3).format(v);
+  if(type==="int") return fmtNum(0).format(v);
+  if(type==="pct") return fmtNum(1).format(v)+" %";
+  if(type==="price") return new Intl.NumberFormat("de-DE",{minimumFractionDigits:4,maximumFractionDigits:6}).format(v)+" €";
+  return fmtNum(2).format(v);
+}
+/* Eingaben: Zahl oder einfache Rechnung wie in Excel (z. B. 290+496 oder =166,6+1500) */
+function evalExpr(raw){
+  if(raw===null||raw===undefined) return {v:0,ok:true,empty:true};
+  let s=String(raw).trim();
+  if(s==="") return {v:0,ok:true,empty:true};
+  if(s.startsWith("=")) s=s.slice(1);
+  s=s.replace(/€/g,"").replace(/\s+/g,"");
+  if(s.includes(",")) s=s.replace(/\./g,"").replace(/,/g,".");
+  if(!/^[0-9+\-*/().]+$/.test(s)) return {v:0,ok:false};
+  try{
+    const v=Function('"use strict";return ('+s+');')();
+    if(typeof v!=="number"||!isFinite(v)) return {v:0,ok:false};
+    return {v:v,ok:true,expr:/[+\-*/()]/.test(s.replace(/^-/,""))};
+  }catch(e){return {v:0,ok:false};}
+}
+const val=(raw)=>evalExpr(raw).v;
+const sum=(a)=>a.reduce((x,y)=>x+(isFinite(y)?y:0),0);
+const cum=(a)=>{let s=0;return a.map(x=>s+=(isFinite(x)?x:0));};
+const div=(a,b)=>(b?a/b:NaN);
+const blank12=()=>Array(12).fill("");
+const arr=(a)=>a.map(x=>x===null||x===undefined?"":String(x));
+
+/* ======================= DATENMODELL ======================= */
+function defaultParams(){
+  return {priceA:0.2498,labelA:"Strompreis 1",priceB:0.2498,labelB:"Strompreis 2",switchMonth:5,
+    thg:0.034,sellPrice:0.08,coChargePerKwh:(0.59*100/119)*0.85,provision:15,delay:2,
+    includeSale:true,showSonstige:false,showAuswaerts:false,showFremd:true,showPriv:true,showKm:false,
+    fremdLabel:"EnBW Nutzung an Wallbox OHS 3",sonstigeLabel:"Sonstige Kosten (z. B. PV-Anlage)"};
+}
+function newYear(prev){
+  const y={params:defaultParams(),rows:{},fa:[{name:"Sonstige Betriebsausgaben",vals:blank12()}],note:""};
+  INPUT_KEYS.forEach(k=>y.rows[k]=blank12());
+  if(prev) y.params=Object.assign(defaultParams(),JSON.parse(JSON.stringify(prev.params)));
+  return y;
+}
+/* ======================= BERECHNUNG (analog Excel-Formeln) ======================= */
+function priceFor(p,m){return m<p.switchMonth?Number(p.priceA)||0:Number(p.priceB)||0;}
+function calcRechnung(y){
+  const p=y.params, R={};
+  INPUT_KEYS.forEach(k=>R[k]=y.rows[k].map(val));
+  const M=[...Array(12).keys()];
+  R.kwh=M.map(m=>R.pub[m]+R.priv[m]);
+  R.eigen=M.map(m=>div(R.pv[m]*100,R.kwh[m]));
+  R.kosten=M.map(m=>R.kwh[m]*priceFor(p,m));
+  R.ersparnis=M.map(m=>R.pv[m]*priceFor(p,m));
+  R.erloes=M.map(m=>R.verkauf[m]*(Number(p.sellPrice)||0));
+  const son=p.showSonstige?R.sonstige:M.map(()=>0);
+  const fremd=p.showFremd?R.fremd:M.map(()=>0);
+  R.auswCalc=M.map(m=>String(y.rows.komplett[m]).trim()!==""?R.komplett[m]-R.fremd[m]:R.auswaerts[m]);
+  const ausw=p.showAuswaerts?R.auswCalc:M.map(()=>0);
+  R.guv=M.map(m=>R.cocharge[m]+R.ersparnis[m]-R.kosten[m]-fremd[m]-son[m]+(p.includeSale?R.erloes[m]:0));
+  R.guvKum=cum(R.guv);
+  R.guvLade=M.map(m=>div(R.guv[m],R.sessions[m]));
+  R.gesamt=M.map(m=>R.guv[m]-ausw[m]);
+  R.gesamtKum=cum(R.gesamt);
+  R.per100=M.map(m=>div(R.gesamt[m]*100,R.km[m]));
+  R.thg=M.map(m=>R.pub[m]*(Number(p.thg)||0));      // wie Excel: THG auf Zeile "öffentlich"
+  R.guvThg=M.map(m=>R.gesamt[m]+R.thg[m]);
+  R.guvThgKum=cum(R.guvThg);
+  R.guvMiete=M.map(m=>R.guvThg[m]-R.miete[m]-R.sonder[m]);
+  R.guvMieteKum=cum(R.guvMiete);
+  const T={};
+  Object.keys(R).forEach(k=>T[k]=sum(R[k]));
+  T.eigen=div(T.pv*100,T.kwh);
+  T.guvLade=div(T.guv,T.sessions);
+  T.per100=div(T.gesamt*100,T.km);
+  ["guvKum","gesamtKum","guvThgKum","guvMieteKum"].forEach(k=>T[k]=R[k][11]);
+  T.erloesAvg=T.erloes/12;
+  R.T=T;
+  return R;
+}
+function calcFinanzamt(state,yearKey){
+  const y=state.years[yearKey], p=y.params, R=calcRechnung(y);
+  const prev=state.years[String(Number(yearKey)-1)];
+  const prevCo=prev?prev.rows.cocharge.map(val):Array(12).fill(0);
+  const d=Math.max(0,Math.min(11,parseInt(p.delay,10)||0));
+  const M=[...Array(12).keys()], F={};
+  F.kwh=R.kwh.slice();
+  F.netto=M.map(m=>{const s=m-d;return s>=0?R.cocharge[s]:prevCo[12+s];});
+  const prov=Number(p.provision)||0;
+  F.provision=M.map(m=>prov<100?prov*F.netto[m]/(100-prov):0);
+  F.brutto=M.map(m=>F.netto[m]+F.provision[m]);
+  F.kosten=R.kosten.slice();
+  F.euer1=M.map(m=>F.brutto[m]-F.provision[m]-F.kosten[m]);
+  F.exp=y.fa.map(r=>r.vals.map(val));
+  F.euer2=M.map(m=>F.euer1[m]-sum(F.exp.map(e=>e[m])));
+  F.hasPrev=!!prev;
+  const T={};
+  ["kwh","netto","provision","brutto","kosten","euer1","euer2"].forEach(k=>T[k]=sum(F[k]));
+  T.exp=F.exp.map(sum);
+  F.T=T;
+  return F;
+}
+
+/* ======================= ZUSTAND / SPEICHERN ======================= */
+let state, storageOK=true;
+function load(){
+  try{
+    const raw=localStorage.getItem(STORE_KEY);
+    if(raw){const s=JSON.parse(raw); if(s&&s.years) return normalize(s);}
+  }catch(e){storageOK=false;}
+  return emptyState();
+}
+function emptyState(){const y=String(new Date().getFullYear());const s={version:1,years:{},active:{tab:y,view:"uebersicht"},meta:{}};s.years[y]=newYear();return s;}
+function persistLocal(){try{localStorage.setItem(STORE_KEY,JSON.stringify(state));storageOK=true;}catch(e){storageOK=false;}}
+let lastDataStr="";
+function normalize(s){
+  s.version=1; s.active=s.active||{}; s.meta=s.meta||{};
+  Object.keys(s.years).forEach(k=>{
+    const y=s.years[k];
+    y.params=Object.assign(defaultParams(),y.params||{});
+    y.rows=y.rows||{};
+    INPUT_KEYS.forEach(r=>{const a=Array.isArray(y.rows[r])?y.rows[r]:[];y.rows[r]=[...Array(12)].map((_,i)=>a[i]==null?"":String(a[i]));});
+    y.fa=Array.isArray(y.fa)?y.fa.map(r=>({name:String(r.name||"Betriebsausgabe"),vals:[...Array(12)].map((_,i)=>r.vals&&r.vals[i]!=null?String(r.vals[i]):"")})):[];
+    y.note=y.note||"";
+  });
+  const keys=yearKeys(s);
+  if(!s.active.tab||!s.years[s.active.tab]) s.active.tab=keys[keys.length-1];
+  s.active.view=s.active.view||"uebersicht";
+  return s;
+}
+let saveTimer=null;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{
+    const ds=dataOf(state), changed=ds!==lastDataStr;
+    if(changed){lastDataStr=ds;state.meta.updatedAt=Date.now();}
+    try{localStorage.setItem(STORE_KEY,JSON.stringify(state));storageOK=true;updateBackupState();
+      const bb=document.getElementById("btnBackup");if(bb)bb.dataset.due=backupDue()?"1":"0";}
+    catch(e){storageOK=false;setSaveState("⚠ Speichern im Browser nicht möglich – bitte „Sicherung speichern“ nutzen");}
+  },250);
+}
+function setSaveState(t){const el=document.getElementById("saveState");if(el)el.textContent=t;}
+function yearKeys(s){return Object.keys((s||state).years).sort((a,b)=>Number(a)-Number(b));}
+function toast(t){const m=document.getElementById("msg");m.textContent=t;m.classList.add("show");setTimeout(()=>m.classList.remove("show"),2200);}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+/* ======================= EXPORT / IMPORT ======================= */
+function download(name,content,mime){
+  const blob=new Blob([content],{type:mime});
+  if(window.navigator&&window.navigator.msSaveOrOpenBlob){window.navigator.msSaveOrOpenBlob(blob,name);return;}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+}
+function stamp(){const d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");}
+function importFile(file){
+  const r=new FileReader();
+  r.onload=()=>{
+    try{const s=JSON.parse(r.result);if(!s||typeof s.years!=="object"||!Object.keys(s.years).length)throw 0;
+      const info="Sicherung"+(s.savedAt?" vom "+fmtDate(s.savedAt):"")+"\nEnthaltene Jahre: "+Object.keys(s.years).sort().join(", ");
+      if(!confirm(info+"\n\nAktuelle Daten auf diesem Gerät durch diese Sicherung ersetzen?"))return;
+      const keep={active:state.active,ui:state.ui};
+      state=normalize({version:1,years:s.years,active:keep.active,ui:keep.ui,meta:{}});
+      lastDataStr=dataOf(state);const now=Date.now();
+      state.meta={updatedAt:now,backupAt:s.savedAt?new Date(s.savedAt).getTime():now,backupOf:now};
+      persistLocal();updateBackupState();render();toast("Sicherung geladen");}
+    catch(e){alert("Die Datei ist keine gültige Sicherung dieses Dashboards.");}
+  };
+  r.readAsText(file);
+}
+/* ======================= EXCEL-EXPORT (.xlsx, echtes Office-Format) ======================= */
+const XS={txt:0,lbl:1,hdr:2,eur:3,eurB:4,num:5,numB:6,price:7,title:8,pct:9,pctB:10,int:11,intB:12};
+function xCol(i){let s="";i++;while(i>0){const r=(i-1)%26;s=String.fromCharCode(65+r)+s;i=Math.floor((i-1)/26);}return s;}
+function xEsc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"");}
+function xSheetXml(rows){
+  let x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+    '<sheetViews><sheetView workbookViewId="0"><pane xSplit="1" ySplit="2" topLeftCell="B3" activePane="bottomRight" state="frozen"/></sheetView></sheetViews>'+
+    '<cols><col min="1" max="1" width="50" customWidth="1"/><col min="2" max="14" width="13.5" customWidth="1"/></cols><sheetData>';
+  rows.forEach((r,ri)=>{
+    x+=`<row r="${ri+1}">`;
+    (r||[]).forEach((c,ci)=>{
+      if(c===null||c===undefined) return;
+      const v=Array.isArray(c)?c[0]:c, st=Array.isArray(c)?c[1]:null;
+      const ref=xCol(ci)+(ri+1), s=XS[st||(typeof v==="number"?"eur":"txt")]||0;
+      if(typeof v==="number"){
+        if(isFinite(v)) x+=`<c r="${ref}" s="${s}"><v>${Math.round(v*1e6)/1e6}</v></c>`;
+        else x+=`<c r="${ref}" s="${s}" t="inlineStr"><is><t>–</t></is></c>`;
+      } else if(v!=="") x+=`<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xEsc(v)}</t></is></c>`;
+    });
+    x+="</row>";
+  });
+  return x+'</sheetData><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';
+}
+const X_STYLES='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+ '<numFmts count="4"><numFmt numFmtId="164" formatCode="#,##0.00\\ &quot;€&quot;;[Red]\\-#,##0.00\\ &quot;€&quot;"/><numFmt numFmtId="165" formatCode="0.0000"/><numFmt numFmtId="166" formatCode="#,##0.00"/><numFmt numFmtId="167" formatCode="0.0\\ &quot;%&quot;"/></numFmts>'+
+ '<fonts count="3"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="14"/><name val="Calibri"/><family val="2"/></font></fonts>'+
+ '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9E1F2"/><bgColor indexed="64"/></patternFill></fill></fills>'+
+ '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'+
+ '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="13">'+
+ '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'+
+ '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'+
+ '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center"/></xf>'+
+ '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'+
+ '<xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>'+
+ '<xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'+
+ '<xf numFmtId="166" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>'+
+ '<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'+
+ '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>'+
+ '<xf numFmtId="167" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'+
+ '<xf numFmtId="167" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>'+
+ '<xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'+
+ '<xf numFmtId="3" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>'+
+ '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+/* ZIP (ohne Kompression) */
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zipFiles(files){
+  const enc=new TextEncoder(), parts=[], central=[]; let off=0;
+  const d=new Date(), dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(), tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+  files.forEach(f=>{
+    const name=enc.encode(f.name), data=typeof f.data==="string"?enc.encode(f.data):f.data, crc=crc32(data);
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);
+    h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer),name,data);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,tm,true);c.setUint16(14,dt,true);
+    c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+    central.push(new Uint8Array(c.buffer),name);
+    off+=30+name.length+data.length;
+  });
+  const cs=central.reduce((a,b)=>a+b.length,0), e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...central,new Uint8Array(e.buffer)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function buildXlsx(sheets){
+  const files=[
+    {name:"[Content_Types].xml",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+
+      sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")+'</Types>'},
+    {name:"_rels/.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:"xl/workbook.xml",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+
+      sheets.map((s,i)=>`<sheet name="${xEsc(s.name.replace(/[\[\]:*?\/\\]/g," ").slice(0,31))}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")+'</sheets></workbook>'},
+    {name:"xl/_rels/workbook.xml.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+      sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")+
+      `<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+    {name:"xl/styles.xml",data:X_STYLES}
+  ];
+  sheets.forEach((s,i)=>files.push({name:`xl/worksheets/sheet${i+1}.xml`,data:xSheetXml(s.rows)}));
+  return zipFiles(files);
+}
+function excelSheets(years){
+  const head=[["Beschreibung","hdr"],...MONTHS.map(m=>[m,"hdr"]),["Jahr","hdr"]];
+  const line=(label,arr12,total,st)=>{st=st||"eur";return [[label,"lbl"],...arr12.map(v=>[v,st]),[total,st+"B"]];};
+  const sheets=[];
+  years.slice().sort().forEach(k=>{
+    const y=state.years[k],p=y.params,R=calcRechnung(y),F=calcFinanzamt(state,k),T=R.T;
+    const rows=[[[`EÜR Rechnung ${k}`,"title"]],head,
+      ...(p.showPriv?[line("Geladene kWh Wallbox öffentlich OHS3",R.pub,T.pub,"num"),line("Geladene kWh Wallbox privat OHS3",R.priv,T.priv,"num"),
+      line("Geladene kWh öffentlich/privat",R.kwh,T.kwh,"num")]:[line("Geladene kWh Wallbox öffentlich/privat OHS3",R.kwh,T.kwh,"num")]),
+      line("Erzeugung Strom PV (kWh)",R.pv,T.pv,"num"),
+      line("% Eigenversorgung durch PV-Anlage",R.eigen,T.eigen,"pct"),line("Kosten kWh",R.kosten,T.kosten)];
+    if(p.showFremd) rows.push(line(p.fremdLabel,R.fremd,T.fremd));
+    if(p.showSonstige) rows.push(line(p.sonstigeLabel,R.sonstige,T.sonstige));
+    rows.push(line("„Ersparnis“ Stromerzeugung",R.ersparnis,T.ersparnis),line("Gutschrift CoCharge",R.cocharge,T.cocharge));
+    if(p.includeSale) rows.push(line("Erlös durch Verkauf kWh (in GuV)",R.erloes,T.erloes));
+    rows.push(line("GuV",R.guv,T.guv),line("Kumuliert GuV",R.guvKum,T.guvKum),line("Anzahl Ladevorgänge",R.sessions,T.sessions,"int"),
+      line("Durchschnittlich GuV pro Ladevorgang",R.guvLade,T.guvLade));
+    if(p.showAuswaerts) rows.push(line("Kosten Mercedes Me komplett",R.komplett,T.komplett),line("Kosten – auswärts geladen",R.auswCalc,T.auswCalc),line("Gesamt GuV",R.gesamt,T.gesamt),line("Kumuliert Gesamt GuV",R.gesamtKum,T.gesamtKum));
+    if(p.showKm) rows.push(line("Gefahrene km",R.km,T.km,"int"),line("Kosten/Gutschrift pro 100 km",R.per100,T.per100));
+    rows.push(line(`Erwartete THG-Prämie (${String(p.thg).replace(".",",")} €/kWh)`,R.thg,T.thg),line("GuV nach THG-Prämie",R.guvThg,T.guvThg),line("Kumuliert GuV nach THG-Prämie",R.guvThgKum,T.guvThgKum),
+      line("Miete Mercedes",R.miete,T.miete),line("Sonderzahlung Miete/Reparatur",R.sonder,T.sonder),
+      line("GuV nach Fahrzeugmiete nach THG",R.guvMiete,T.guvMiete),line("Kumuliert GuV nach Fahrzeugmiete",R.guvMieteKum,T.guvMieteKum),
+      [],line("Verkauf kWh an Stadtwerke",R.verkauf,T.verkauf,"num"),line("Erlös durch Verkauf kWh",R.erloes,T.erloes),
+      [],[[p.labelA,"lbl"],[Number(p.priceA),"price"]],[[p.labelB+" (ab "+MONTHS[p.switchMonth]+")","lbl"],[Number(p.priceB),"price"]],
+      [["CoCharge Erstattung pro kWh","lbl"],[Number(p.coChargePerKwh),"price"]],[["Verkaufspreis an Stadtwerke","lbl"],[Number(p.sellPrice),"price"]]);
+    if(y.note) rows.push([],[["Notiz: "+y.note,"txt"]]);
+    sheets.push({name:k+" EÜR Rechnung",rows});
+    const fr=[[[`EÜR Finanzamt ${k}`,"title"]],head,line("Geladene kWh Brutto",F.kwh,F.T.kwh,"num"),line("Gutschrift Brutto",F.brutto,F.T.brutto),
+      line(`Provision externe Dienstleistung ${String(p.provision).replace(".",",")} %`,F.provision,F.T.provision),line("Kosten kWh",F.kosten,F.T.kosten),
+      line("Gutschrift Netto",F.netto,F.T.netto),line("EÜR 1",F.euer1,F.T.euer1)];
+    y.fa.forEach((r,i)=>fr.push(line(r.name,F.exp[i],F.T.exp[i])));
+    fr.push(line("EÜR 2",F.euer2,F.T.euer2),[],[[p.labelA,"lbl"],[Number(p.priceA),"price"]],[[p.labelB,"lbl"],[Number(p.priceB),"price"]]);
+    sheets.push({name:k+" EÜR Finanzamt",rows:fr});
+  });
+  return sheets;
+}
+function excelFileName(years){
+  const s=years.slice().sort();
+  return `EUER_Wallbox_${s.length===1?s[0]:s[0]+"-"+s[s.length-1]}_${stamp()}.xlsx`;
+}
+function openExportDialog(){
+  const d=document.getElementById("dlgExport"), keys=yearKeys(), cur=curYear();
+  if(!keys.length){toast("Noch kein Jahr angelegt");return;}
+  const canShare=!!(navigator.canShare&&window.File);
+  d.innerHTML=`<form method="dialog" id="formExport"><h3>Excel-Export</h3>
+    <div class="muted" style="font-size:13px">Welche Jahre sollen in die Excel-Datei? Je Jahr entstehen die Blätter „Rechnung“ und „Finanzamt“.</div>
+    <div class="ysel" id="expYears" style="margin:14px 0 8px">${keys.map(k=>`<label class="ychk"><input type="checkbox" value="${k}" ${k===cur?"checked":""}><span>${k}</span></label>`).join("")}</div>
+    <div style="display:flex;gap:8px;margin-bottom:16px"><button type="button" class="btn sm" id="expAll">Alle</button><button type="button" class="btn sm" id="expCur">Nur ${cur}</button></div>
+    <div class="dlg-actions" style="flex-wrap:wrap"><button class="btn" type="button" id="expCancel">Abbrechen</button>
+      ${canShare?`<button class="btn" type="button" id="expShare">Teilen</button>`:""}<button class="btn primary" type="button" id="expGo">Herunterladen</button></div></form>`;
+  const sel=()=>[...d.querySelectorAll("#expYears input:checked")].map(i=>i.value);
+  d.querySelector("#expAll").addEventListener("click",()=>d.querySelectorAll("#expYears input").forEach(i=>i.checked=true));
+  d.querySelector("#expCur").addEventListener("click",()=>d.querySelectorAll("#expYears input").forEach(i=>i.checked=i.value===cur));
+  d.querySelector("#expCancel").addEventListener("click",()=>d.close());
+  const run=async share=>{
+    const ys=sel(); if(!ys.length){toast("Bitte mindestens ein Jahr auswählen");return;}
+    let blob; try{blob=buildXlsx(excelSheets(ys));}catch(e){alert("Excel-Datei konnte nicht erstellt werden: "+e.message);return;}
+    const name=excelFileName(ys);
+    if(share){
+      const f=new File([blob],name,{type:blob.type});
+      if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});d.close();return;}catch(e){if(e&&e.name==="AbortError")return;}}
+      toast("Teilen nicht möglich – Datei wird heruntergeladen");
+    }
+    download(name,blob,blob.type); d.close(); toast("Excel-Datei erstellt");
+  };
+  d.querySelector("#expGo").addEventListener("click",()=>run(false));
+  const sh=d.querySelector("#expShare"); if(sh) sh.addEventListener("click",()=>run(true));
+  d.showModal();
+}
+
+function dataOf(s){return JSON.stringify({version:1,years:s.years});}
+function hasRealData(s){
+  return Object.values(s.years||{}).some(y=>INPUT_KEYS.some(k=>k!=="miete"&&(y.rows[k]||[]).some(v=>String(v).trim()!==""))||(y.fa||[]).some(r=>r.vals.some(v=>String(v).trim()!=="")));
+}
+/* ======================= SICHERUNG (OneDrive über Android-Teilen / Speichern-Dialog) ======================= */
+const BK_REMIND_DAYS=7;
+function backupJson(){return JSON.stringify({version:1,app:"EÜR Wallbox",savedAt:new Date().toISOString(),years:state.years},null,1);}
+function backupName(){return `EUER_Wallbox_Sicherung_${stamp()}.json`;}
+function changedSinceBackup(){return hasRealData(state)&&(state.meta.updatedAt||0)>(state.meta.backupOf||0);}
+function backupDue(){return changedSinceBackup()&&(!state.meta.backupAt||Date.now()-state.meta.backupAt>BK_REMIND_DAYS*864e5);}
+function fmtDate(t){return new Date(t).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"});}
+function markBackup(){state.meta.backupAt=Date.now();state.meta.backupOf=state.meta.updatedAt||0;persistLocal();updateBackupState();render();}
+function updateBackupState(){
+  const m=state.meta, t=new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+  let s="Gespeichert "+t;
+  if(m.backupAt) s+=" · Sicherung "+fmtDate(m.backupAt)+(changedSinceBackup()?" (neue Änderungen)":" ✓");
+  else if(hasRealData(state)) s+=" · ⚠ noch keine Sicherung";
+  setSaveState(s);
+}
+function openBackupDlg(){
+  const d=document.getElementById("dlgBackup"), m=state.meta;
+  const canShare=!!(navigator.canShare&&window.File&&navigator.canShare({files:[new File(["{}"],"t.json",{type:"application/json"})]}));
+  const canPick=!!window.showSaveFilePicker;
+  const last=m.backupAt?`Letzte Sicherung: <b style="color:var(--text)">${fmtDate(m.backupAt)}</b>${changedSinceBackup()?" – seitdem geändert":" – aktuell"}`:"Noch keine Sicherung erstellt.";
+  d.innerHTML=`<h3>Sicherung in OneDrive</h3>
+    <div class="muted" style="font-size:13px;margin-bottom:12px">${last}</div>
+    ${canShare?`<div style="font-size:13px;margin-bottom:12px"><b>So geht’s am Handy:</b> „In OneDrive sichern“ tippen → <b>OneDrive</b> wählen → Ordner (z. B. <i>EÜR Wallbox</i>) auswählen → Häkchen/Hochladen.</div>`:""}
+    ${canPick&&!canShare?`<div style="font-size:13px;margin-bottom:12px">Im Speichern-Dialog deinen <b>OneDrive</b>-Ordner (z. B. <i>OneDrive › EÜR Wallbox</i>) auswählen.</div>`:""}
+    <div style="display:flex;flex-direction:column;gap:8px">
+      ${canShare?`<button class="btn primary" type="button" data-b="share">In OneDrive sichern</button>`:""}
+      ${canPick?`<button class="btn ${canShare?"":"primary"}" type="button" data-b="pick">Speichern unter …</button>`:""}
+      <button class="btn ${canShare||canPick?"":"primary"}" type="button" data-b="dl">Herunterladen (Ordner „Downloads“)</button>
+      <button class="btn" type="button" data-b="close">Schließen</button></div>`;
+  d.querySelectorAll("[data-b]").forEach(b=>b.addEventListener("click",()=>backupAction(b.dataset.b)));
+  if(!d.open) d.showModal();
+}
+async function backupAction(a){
+  const d=document.getElementById("dlgBackup"), name=backupName(), json=backupJson();
+  if(a==="close"){d.close();return;}
+  if(a==="share"){
+    const f=new File([json],name,{type:"application/json"});
+    try{await navigator.share({files:[f],title:name});d.close();markBackup();toast("Sicherung übergeben – Upload in OneDrive prüfen");}
+    catch(e){if(e&&e.name==="AbortError")return;toast("Teilen nicht möglich – bitte „Herunterladen“ nutzen");}
+    return;
+  }
+  if(a==="pick"){
+    try{const h=await window.showSaveFilePicker({suggestedName:name,types:[{description:"EÜR Wallbox Sicherung",accept:{"application/json":[".json"]}}]});
+      const w=await h.createWritable();await w.write(json);await w.close();d.close();markBackup();toast("Sicherung gespeichert");}
+    catch(e){if(e&&e.name==="AbortError")return;toast("Speichern fehlgeschlagen: "+e.message);}
+    return;
+  }
+  if(a==="dl"){download(name,json,"application/json");d.close();markBackup();toast("Sicherung heruntergeladen");}
+}
+
+/* ======================= OBERFLÄCHE ======================= */
+const ICON={
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  table:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>',
+  tax:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>',
+  cmp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+  xls:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="m9 12 5 6M14 12l-5 6"/></svg>',
+  save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>',
+  load:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg>',
+  print:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+  cloud:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H8a5 5 0 1 1 1.4-9.8A6 6 0 0 1 21 11.5 3.8 3.8 0 0 1 17.5 19z"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>'
+};
+const VIEWS=[["uebersicht","Übersicht","home"],["erfassung","Erfassen","edit"],["rechnung","Rechnung","table"],["finanzamt","Finanzamt","tax"],["vergleich","Vergleich","cmp"]];
+const C={pos:"var(--pos)",neg:"var(--neg)",acc:"var(--acc)",acc2:"var(--acc2)",warn:"var(--warn)",blue:"var(--blue)"};
+
+function ui(){state.ui=state.ui||{};return state.ui;}
+function curYear(){
+  const ks=yearKeys();
+  if(!state.years[state.active.tab]) state.active.tab=ks[ks.length-1];
+  return state.active.tab;
+}
+function applyTheme(){
+  let t=ui().theme;
+  if(!t) t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";
+  document.documentElement.setAttribute("data-theme",t);
+  document.querySelector('meta[name=theme-color]').setAttribute("content",t==="light"?"#f2f5fb":"#0b1020");
+  document.getElementById("btnTheme").innerHTML=t==="light"?ICON.moon:ICON.sun;
+}
+
+/* ---------- Kopf: Jahre, Ansichten, Menü ---------- */
+function renderChrome(){
+  const yk=curYear(), keys=yearKeys();
+  const ys=document.getElementById("years");
+  ys.innerHTML=keys.map(k=>`<button type="button" class="chip ${k===yk?"active":""}" data-y="${k}">${k}</button>`).join("")+
+    `<button type="button" class="chip add" id="btnAddYear">+ Jahr</button>`;
+  ys.querySelectorAll("[data-y]").forEach(b=>b.addEventListener("click",()=>{state.active.tab=b.dataset.y;save();render();}));
+  document.getElementById("btnAddYear").addEventListener("click",openYearDialog);
+  const act=ys.querySelector(".chip.active"); if(act&&act.scrollIntoView) act.scrollIntoView({block:"nearest",inline:"center"});
+  const vs=document.getElementById("views");
+  vs.innerHTML=VIEWS.map(([k,l,i])=>`<button type="button" class="${state.active.view===k?"active":""}" data-v="${k}" aria-label="${l}">${ICON[i]}<span>${l}</span></button>`).join("");
+  vs.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{state.active.view=b.dataset.v;save();render();window.scrollTo({top:0,behavior:"smooth"});}));
+  const m=document.getElementById("menu");
+  m.innerHTML=`<button type="button" data-a="excel">${ICON.xls}Excel-Export (Jahre wählen)</button>
+    <button type="button" data-a="backup">${ICON.save}Sicherung in OneDrive speichern</button>
+    <button type="button" data-a="import">${ICON.load}Sicherung aus OneDrive laden</button>
+    <button type="button" data-a="print">${ICON.print}Drucken / PDF</button><hr>
+    <button type="button" data-a="del" style="color:var(--neg)">${ICON.trash}Jahr ${yk||""} löschen</button>
+    <div class="info">Daten werden automatisch auf diesem Gerät gespeichert. Für Handywechsel: Sicherung in OneDrive speichern und auf dem neuen Gerät laden.</div>`;
+  m.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>{m.classList.remove("open");menuAction(b.dataset.a);}));
+}
+function menuAction(a){
+  if(a==="excel") openExportDialog();
+  else if(a==="backup") openBackupDlg();
+  else if(a==="import") document.getElementById("fileImport").click();
+  else if(a==="print") window.print();
+  else if(a==="del"){
+    const yk=curYear(); if(!yk) return;
+    if(confirm(`Jahr ${yk} mit allen Daten löschen?\n\nTipp: vorher „Sicherung speichern“.`)){
+      delete state.years[yk]; const ks=yearKeys(); state.active.tab=ks[ks.length-1]; save(); render(); toast("Jahr "+yk+" gelöscht");
+    }
+  }
+}
+function openYearDialog(){
+  const keys=yearKeys(), d=document.getElementById("dlgYear");
+  document.getElementById("newYear").value=keys.length?Number(keys[keys.length-1])+1:new Date().getFullYear();
+  if(d.showModal) d.showModal(); else {const y=prompt("Neues Jahr:",document.getElementById("newYear").value);if(y){document.getElementById("newYear").value=y;addYear();}}
+}
+function addYear(){
+  const yr=parseInt(document.getElementById("newYear").value,10);
+  if(!(yr>=2000&&yr<=2100)){toast("Bitte ein gültiges Jahr eingeben");return false;}
+  if(state.years[String(yr)]){toast("Jahr "+yr+" existiert bereits");return false;}
+  const keys=yearKeys();
+  const prevKey=keys.filter(k=>Number(k)<yr).pop()||keys[keys.length-1];
+  const prev=prevKey?state.years[prevKey]:null;
+  const y=newYear(prev);
+  if(prev){const lm=[...prev.rows.miete].reverse().find(v=>String(v).trim()!=="");if(lm) y.rows.miete=Array(12).fill(String(lm));}
+  state.years[String(yr)]=y; state.active.tab=String(yr); state.active.view="erfassung"; state.active.month=0;
+  save(); render(); toast("Jahr "+yr+" angelegt");
+  return true;
+}
+
+/* ---------- Haupt-Render ---------- */
+function render(){
+  applyTheme(); chartSize(); renderChrome();
+  const main=document.getElementById("main"), v=state.active.view, yk=curYear();
+  main.innerHTML=`<div class="fadein" id="view"></div>`;
+  const view=document.getElementById("view");
+  if(!yk&&v!=="vergleich"){view.innerHTML=`<div class="card">Noch kein Jahr angelegt – oben „+ Jahr“ tippen.</div>`;return;}
+  if(v==="vergleich") renderCompare(view);
+  else if(v==="erfassung") renderEntry(view,yk);
+  else if(v==="rechnung") renderRechnung(view,yk);
+  else if(v==="finanzamt") renderFinanzamt(view,yk);
+  else renderOverview(view,yk);
+  fitSoon();
+}
+/* Zahlen an die verfügbare Breite anpassen (kein Abschneiden am Handy) */
+function fitText(root){
+  (root||document).querySelectorAll(".kpi .v,.hero .big,.hero .row b,.res b").forEach(el=>{
+    el.style.fontSize="";
+    let fs=parseFloat(getComputedStyle(el).fontSize)||14, g=0;
+    while(el.scrollWidth>el.clientWidth+1&&fs>10&&g++<40){fs-=0.5;el.style.fontSize=fs+"px";}
+  });
+}
+let fitRaf=0;function fitSoon(){cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(()=>fitText(document));}
+
+/* ---------- Übersicht ---------- */
+function signCls(v){return isFinite(v)?(v<-0.004?"neg":"pos"):"";}
+function kpi(l,v,type,color,sub){
+  return `<div class="card kpi"><div class="l"><i style="background:${color}"></i>${l}</div><div class="v ${type==="eur"?signCls(v):""}">${fmt(v,type)}</div>${sub?`<div class="s">${sub}</div>`:""}</div>`;
+}
+function ring(pct){
+  const p=isFinite(pct)?Math.max(0,Math.min(100,pct)):0, r=46, c=2*Math.PI*r;
+  return `<svg class="ring" viewBox="0 0 120 120" role="img" aria-label="PV-Eigenversorgung ${fmt(pct,"pct")}">
+    <defs><linearGradient id="ringG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#34d399"/></linearGradient></defs>
+    <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--grid)" stroke-width="12"/>
+    <circle cx="60" cy="60" r="${r}" fill="none" stroke="url(#ringG)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c*p/100} ${c}" transform="rotate(-90 60 60)"/>
+    <text x="60" y="58" text-anchor="middle" font-size="22" font-weight="800" fill="var(--text)">${isFinite(pct)?Math.round(pct):"–"}%</text>
+    <text x="60" y="76" text-anchor="middle" font-size="10" fill="var(--muted)">PV-Anteil</text></svg>`;
+}
+function renderOverview(view,yk){
+  const y=state.years[yk], R=calcRechnung(y), F=calcFinanzamt(state,yk), T=R.T;
+  const filled=R.kwh.filter(v=>v>0).length;
+  const welcome=!hasRealData(state)?`<div class="card" style="margin-bottom:14px"><h2>👋 Willkommen</h2><div class="muted" style="font-size:13px">Noch keine Daten vorhanden. Lade deine Sicherung (JSON) aus OneDrive oder aus der bisherigen Version.</div>
+    <div class="welcome"><button type="button" class="btn primary" id="wImport">Sicherung aus OneDrive laden</button></div></div>`
+   :backupDue()?`<div class="card due" style="margin-bottom:14px"><h2>☁ Sicherung empfohlen</h2><div class="muted" style="font-size:13px">${state.meta.backupAt?"Letzte Sicherung am "+fmtDate(state.meta.backupAt)+" – seitdem wurden Daten geändert.":"Es wurde noch keine Sicherung erstellt."} Speichere eine Sicherung in OneDrive, damit beim Handywechsel nichts verloren geht.</div>
+    <div class="welcome"><button type="button" class="btn primary" id="wBackup">Jetzt in OneDrive sichern</button></div></div>`:"";
+  view.innerHTML=welcome+`
+  <div class="grid g-hero">
+    <div class="card hero">
+      <div class="lbl">GuV nach THG-Prämie ${yk}</div>
+      <div class="big ${signCls(T.guvThg)}">${fmt(T.guvThg,"eur")}</div>
+      <div class="muted" style="font-size:12.5px">${filled} von 12 Monaten mit Ladedaten</div>
+      <div class="row">
+        <div><span class="muted">GuV Wallbox</span><b class="${signCls(T.guv)}">${fmt(T.guv,"eur")}</b></div>
+        <div><span class="muted">nach Fahrzeugmiete</span><b class="${signCls(T.guvMiete)}">${fmt(T.guvMiete,"eur")}</b></div>
+        <div><span class="muted">EÜR 2 Finanzamt</span><b class="${signCls(F.T.euer2)}">${fmt(F.T.euer2,"eur")}</b></div>
+      </div>
+      ${spark(R.guvThgKum)}
+    </div>
+    <div class="card"><h2>Energie ${yk}</h2>
+      <div class="ringwrap">${ring(T.eigen)}
+        <div class="res-list" style="flex:1">
+          <div class="res"><span>Geladen</span><b>${fmt(T.kwh,"int")} kWh</b></div>
+          <div class="res"><span>PV erzeugt</span><b>${fmt(T.pv,"int")} kWh</b></div>
+          <div class="res"><span>Eingespeist</span><b>${fmt(T.verkauf,"int")} kWh</b></div>
+        </div></div></div>
+  </div>
+  <div class="grid g-kpi">
+    ${kpi("Gutschrift CoCharge",T.cocharge,"eur",C.pos)}
+    ${kpi("Kosten kWh",-T.kosten,"eur",C.neg)}
+    ${kpi("Ladevorgänge",T.sessions,"int",C.acc,"Ø "+fmt(T.guvLade,"eur")+" GuV je Vorgang")}
+    ${kpi("THG-Prämie (erwartet)",T.thg,"eur",C.acc2)}
+  </div>
+  <div class="grid g-2">
+    <div class="card"><h2>GuV je Monat <span class="pill">Balken = Monat · Linie = kumuliert</span></h2>${barLine(R.guv,R.guvKum)}</div>
+    <div class="card"><h2>Kumuliert nach THG &amp; Fahrzeugmiete</h2>${lines([{d:R.guvThgKum,c:"#34d399",n:"nach THG"},{d:R.guvMieteKum,c:"#f87171",n:"nach Miete"}])}</div>
+    <div class="card"><h2>Geladen vs. PV-Erzeugung (kWh)</h2>${groupBars([{d:R.kwh,c:"#22d3ee",n:"Geladen"},{d:R.pv,c:"#fbbf24",n:"PV"}],MONTHS_S,"kWh")}</div>
+    <div class="card"><h2>EÜR Finanzamt je Monat <span class="pill">Gutschrift − Kosten = EÜR 2</span></h2>${euerStack(y,F)}</div>
+  </div>
+  ${y.note?`<div class="card" style="margin-top:14px"><h2>Notizen</h2><div style="white-space:pre-wrap" class="muted">${esc(y.note)}</div></div>`:""}`;
+  const wb=document.getElementById("wBackup"); if(wb) wb.addEventListener("click",openBackupDlg);
+  const wi=document.getElementById("wImport"); if(wi) wi.addEventListener("click",()=>document.getElementById("fileImport").click());
+}
+
+/* ---------- Erfassung (handyfreundlich, Monat für Monat) ---------- */
+function monthHasData(y,m){return INPUT_KEYS.some(k=>k!=="miete"&&String(y.rows[k][m]).trim()!=="");}
+function renderEntry(view,yk){
+  const y=state.years[yk], p=y.params;
+  let m=Number(state.active.month); if(!(m>=0&&m<=11)) m=Math.min(11,Math.max(0,new Date().getMonth()));
+  state.active.month=m;
+  const fld=(key,label,unit,type)=>`<div class="field"><label for="f_${key}">${esc(label)}</label>
+    <div class="inwrap" data-wrap="${key}"><input id="f_${key}" type="text" inputmode="decimal" autocomplete="off" data-key="${key}" data-type="${type}" placeholder="0"><span>${unit}</span></div>
+    <div class="calc-hint" data-hint="${key}"></div></div>`;
+  view.innerHTML=`<div class="months" id="months">${MONTHS_S.map((s,i)=>`<button type="button" class="mchip ${i===m?"active":""} ${monthHasData(y,i)?"has":""}" data-m="${i}">${s}<small></small></button>`).join("")}</div>
+  <div class="mhead"><button type="button" class="icon-btn" id="mPrev" aria-label="Vormonat">‹</button><h2>${MONTHS[m]} ${yk}</h2><div class="grow"></div>
+    <button type="button" class="icon-btn" id="mNext" aria-label="Folgemonat">›</button></div>
+  <div class="grid g-entry"><div class="card">
+    <div class="fgroup"><h3>Laden &amp; Strom</h3><div class="fields">
+      ${p.showPriv?fld("pub","Geladen öffentlich","kWh","kwh")+fld("priv","Geladen privat","kWh","kwh"):fld("pub","Geladen öffentlich/privat","kWh","kwh")}
+      ${fld("pv","PV-Erzeugung","kWh","kwh")}${fld("sessions","Ladevorgänge","Anz.","int")}
+      ${fld("verkauf","Einspeisung Stadtwerke","kWh","kwh")}</div></div>
+    <div class="fgroup"><h3>Gutschriften &amp; Kosten</h3><div class="fields">
+      ${fld("cocharge","Gutschrift CoCharge","€","eur")}${p.showFremd?fld("fremd",p.fremdLabel,"€","eur"):""}
+      ${p.showSonstige?fld("sonstige",p.sonstigeLabel,"€","eur"):""}${p.showAuswaerts?fld("komplett","Kosten Mercedes Me komplett","€","eur"):""}</div></div>
+    <div class="fgroup"><h3>Fahrzeug</h3><div class="fields">
+      ${fld("miete","Miete Mercedes","€","eur")}${fld("sonder","Sonderzahlung Miete/Reparatur","€","eur")}${p.showKm?fld("km","Gefahrene km","km","int"):""}</div></div>
+    ${y.fa.length?`<div class="fgroup"><h3>Betriebsausgaben (Finanzamt)</h3><div class="fields">${y.fa.map((r,i)=>fld("fa"+i,r.name,"€","eur")).join("")}</div></div>`:""}
+    <div class="muted" style="font-size:12px;margin-top:8px">Tipp: Rechnungen wie <b>290+496</b> sind möglich (am Handy ggf. Tastatur mit „+“ nutzen).</div>
+  </div>
+  <div class="card sticky-res"><h2>Ergebnis ${MONTHS[m]}</h2><div class="res-list" id="mres"></div></div></div>`;
+  view.querySelectorAll(".mchip").forEach(b=>b.addEventListener("click",()=>{state.active.month=Number(b.dataset.m);save();render();}));
+  document.getElementById("mPrev").addEventListener("click",()=>{state.active.month=(m+11)%12;save();render();});
+  document.getElementById("mNext").addEventListener("click",()=>{state.active.month=(m+1)%12;save();render();});
+  const act=view.querySelector(".mchip.active"); if(act&&act.scrollIntoView) act.scrollIntoView({block:"nearest",inline:"center"});
+  const inputs=[...view.querySelectorAll("input[data-key]")];
+  const paint=(inp,focused)=>{
+    const key=inp.dataset.key, raw=getRaw(y,key,m), r=evalExpr(raw), t=inp.dataset.type==="eur"?"num2":inp.dataset.type;
+    view.querySelector(`[data-wrap="${key}"]`).classList.toggle("err",!r.ok);
+    view.querySelector(`[data-hint="${key}"]`).textContent=!r.ok?"Ungültige Eingabe":(r.expr?(focused?"= "+fmt(r.v,t):"Rechnung: "+raw):"");
+    if(!focused) inp.value=r.empty?"":(r.ok?fmt(r.v,t):raw);
+  };
+  const results=()=>{
+    const R=calcRechnung(y), F=calcFinanzamt(state,yk);
+    const row=(l,v,t,main)=>`<div class="res ${main?"main":""}"><span>${l}</span><b class="${t==="eur"&&main?signCls(v):""}">${fmt(v,t)}${t==="kwh"?" kWh":""}</b></div>`;
+    document.getElementById("mres").innerHTML=
+      row("Geladen gesamt",R.kwh[m],"kwh")+row("PV-Eigenversorgung",R.eigen[m],"pct")+
+      row("Kosten kWh",R.kosten[m],"eur")+row("„Ersparnis“ PV",R.ersparnis[m],"eur")+
+      (p.includeSale?row("Erlös Einspeisung",R.erloes[m],"eur"):"")+
+      row("GuV Wallbox",R.guv[m],"eur",true)+row("Ø GuV je Ladevorgang",R.guvLade[m],"eur")+
+      (p.showAuswaerts?row("Kosten auswärts geladen",R.auswCalc[m],"eur")+row("Gesamt GuV",R.gesamt[m],"eur",true):"")+
+      (p.showKm?row("Kosten/Gutschrift pro 100 km",R.per100[m],"eur"):"")+
+      row("THG-Prämie (erwartet)",R.thg[m],"eur")+row("GuV nach THG",R.guvThg[m],"eur",true)+
+      row("GuV nach Fahrzeugmiete",R.guvMiete[m],"eur",true)+
+      row("EÜR 1 (Finanzamt)",F.euer1[m],"eur")+row("EÜR 2 (Finanzamt)",F.euer2[m],"eur",true)+
+      `<div class="res"><span>Kumuliert nach THG bis ${MONTHS_S[m]}</span><b class="${signCls(R.guvThgKum[m])}">${fmt(R.guvThgKum[m],"eur")}</b></div>`;
+    const chip=view.querySelector(`.mchip[data-m="${m}"]`); if(chip) chip.classList.toggle("has",monthHasData(y,m));
+    fitSoon();
+  };
+  inputs.forEach(inp=>{
+    paint(inp,false);
+    inp.addEventListener("focus",()=>{inp.value=getRaw(y,inp.dataset.key,m);paint(inp,true);try{inp.select();}catch(e){}});
+    inp.addEventListener("input",()=>{setRaw(y,inp.dataset.key,m,inp.value.trim());paint(inp,true);results();save();});
+    inp.addEventListener("blur",()=>paint(inp,false));
+    inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const i=inputs.indexOf(inp);if(inputs[i+1])inputs[i+1].focus();else inp.blur();}});
+  });
+  results();
+}
+
+/* ---------- Tabellenbausteine ---------- */
+const TONE={in:"var(--warn)",grey:"var(--muted)",red:"var(--neg)",green:"var(--pos)",blue:"var(--blue)",plain:"transparent",acc:"var(--acc2)"};
+function headRow(){return `<tr><th class="lbl">Beschreibung</th>${MONTHS.map(m=>`<th>${m}</th>`).join("")}<th>Jahr</th></tr>`;}
+function secRow(t){return `<tr class="sec"><td class="lbl">${esc(t)}</td><td colspan="13"></td></tr>`;}
+function inputRow(key,label,tone,type){
+  return `<tr style="--tone:${TONE[tone]}"><td class="lbl">${esc(label)}</td>`+
+    MONTHS.map((_,m)=>`<td class="cell-in"><input type="text" inputmode="decimal" data-key="${key}" data-m="${m}" data-type="${type}" aria-label="${esc(label)} ${MONTHS[m]}"></td>`).join("")+
+    `<td class="tot" data-out="${key}:T"></td></tr>`;
+}
+function calcRow(key,label,tone,type,bold){
+  return `<tr class="${bold?"res-row":""}" style="--tone:${TONE[tone]}" data-type="${type}"><td class="lbl">${esc(label)}</td>`+
+    MONTHS.map((_,m)=>`<td data-out="${key}:${m}"></td>`).join("")+`<td class="tot" data-out="${key}:T"></td></tr>`;
+}
+function getRaw(y,key,m){if(key.startsWith("fa")){return y.fa[Number(key.slice(2))].vals[m];}return y.rows[key][m];}
+function setRaw(y,key,m,v){if(key.startsWith("fa")) y.fa[Number(key.slice(2))].vals[m]=v; else y.rows[key][m]=v;}
+function showInput(inp,y){
+  const raw=getRaw(y,inp.dataset.key,Number(inp.dataset.m)), r=evalExpr(raw), t=inp.dataset.type==="eur"?"num2":inp.dataset.type;
+  inp.classList.toggle("err",!r.ok); inp.classList.toggle("expr",!!r.expr);
+  inp.title=r.expr?("Rechnung: "+raw):(r.ok?"":"Ungültige Eingabe: "+raw);
+  inp.value=document.activeElement===inp?raw:(r.empty?"":(r.ok?fmt(r.v,t):raw));
+}
+function wireInputs(root,y,update){
+  const inputs=[...root.querySelectorAll("td.cell-in input")];
+  const commit=inp=>{const v=inp.value.trim(),k=inp.dataset.key,m=Number(inp.dataset.m);if(v!==getRaw(y,k,m)){setRaw(y,k,m,v);save();update();}};
+  inputs.forEach(inp=>{
+    showInput(inp,y);
+    inp.addEventListener("focus",()=>{inp.value=getRaw(y,inp.dataset.key,Number(inp.dataset.m));try{inp.select();}catch(e){}});
+    inp.addEventListener("blur",()=>{commit(inp);showInput(inp,y);});
+    inp.addEventListener("keydown",e=>{
+      if(e.key==="Enter"){e.preventDefault();commit(inp);const col=inp.dataset.m,list=inputs.filter(i=>i.dataset.m===col),idx=list.indexOf(inp);
+        list[(idx+(e.shiftKey?-1:1)+list.length)%list.length].focus();}
+      if(e.key==="Escape"){inp.value=getRaw(y,inp.dataset.key,Number(inp.dataset.m));inp.blur();}
+    });
+  });
+}
+function fillOutputs(root,data,typeMap){
+  root.querySelectorAll("[data-out]").forEach(td=>{
+    const [k,m]=td.dataset.out.split(":");
+    const src=m==="T"?(data.T||{})[k]:(data[k]||[])[Number(m)], type=typeMap[k]||"eur";
+    td.textContent=fmt(src,type);
+    td.classList.toggle("neg",type==="eur"&&isFinite(src)&&src<-0.004&&/guv|gesamt|euer/i.test(k));
+    td.classList.toggle("pos",type==="eur"&&isFinite(src)&&src>0.004&&/guv|gesamt|euer/i.test(k));
+  });
+}
+
+/* ---------- EÜR Rechnung ---------- */
+function renderRechnung(view,yk){
+  const y=state.years[yk], p=y.params;
+  let h=`<div class="legend"><span style="--c:var(--in)">Eingabe (Zahl oder Rechnung)</span><span style="--c:var(--pos)">Ergebnis</span><span style="--c:var(--neg)">Kosten</span><span class="nob">Tabelle seitlich wischen · Erfassung am Handy einfacher über „Erfassen“</span></div>`;
+  h+=`<div class="tablewrap"><table class="sheet" id="tbl"><thead>${headRow()}</thead><tbody>`;
+  h+=secRow("Laden & Stromerzeugung");
+  if(p.showPriv){
+    h+=inputRow("pub","Geladene kWh Wallbox öffentlich OHS3","in","kwh");
+    h+=inputRow("priv","Geladene kWh Wallbox privat OHS3","in","kwh");
+    h+=calcRow("kwh","Geladene kWh öffentlich/privat","grey","kwh");
+  } else h+=inputRow("pub","Geladene kWh Wallbox öffentlich/privat OHS3","in","kwh");
+  h+=inputRow("pv","Erzeugung Strom PV (kWh)","in","kwh");
+  h+=calcRow("eigen","% Eigenversorgung durch PV-Anlage","grey","pct");
+  h+=secRow("Gutschrift / Verlust Wallbox");
+  h+=calcRow("kosten","Kosten kWh","red","eur");
+  if(p.showFremd) h+=inputRow("fremd",p.fremdLabel,"in","eur");
+  if(p.showSonstige) h+=inputRow("sonstige",p.sonstigeLabel,"red","eur");
+  h+=calcRow("ersparnis","„Ersparnis“ Stromerzeugung","green","eur");
+  h+=inputRow("cocharge","Gutschrift CoCharge","in","eur");
+  if(p.includeSale) h+=calcRow("erloes","Erlös durch Verkauf kWh (in GuV enthalten)","blue","eur");
+  h+=calcRow("guv","GuV (Gutschrift/Verlust)","green","eur",true);
+  h+=calcRow("guvKum","Kumuliert GuV","plain","eur");
+  h+=inputRow("sessions","Anzahl Ladevorgänge","in","int");
+  h+=calcRow("guvLade","Durchschnittlich GuV pro Ladevorgang","grey","eur");
+  if(p.showAuswaerts){
+    h+=inputRow("komplett","Kosten Mercedes Me komplett","in","eur");
+    h+=calcRow("auswCalc","Kosten – auswärts geladen (komplett − Nutzung Wallbox)","red","eur");
+    h+=calcRow("gesamt","Gesamt GuV","green","eur",true);
+    h+=calcRow("gesamtKum","Kumuliert Gesamt GuV","plain","eur");
+  }
+  if(p.showKm){
+    h+=inputRow("km","Gefahrene km","in","int");
+    h+=calcRow("per100","Kosten/Gutschrift pro 100 km","grey","eur");
+  }
+  h+=secRow("THG-Prämie & Fahrzeug");
+  h+=calcRow("thg",`Erwartete THG-Prämie (${String(p.thg).replace(".",",")} €/kWh${p.showPriv?" öffentlich":""})`,"green","eur");
+  h+=calcRow("guvThg","GuV nach THG-Prämie","green","eur",true);
+  h+=calcRow("guvThgKum","Kumuliert GuV nach THG-Prämie","plain","eur");
+  h+=inputRow("miete","Miete Mercedes","red","eur");
+  h+=inputRow("sonder","Sonderzahlung Miete/Reparatur","red","eur");
+  h+=calcRow("guvMiete","GuV nach Fahrzeugmiete nach THG","green","eur",true);
+  h+=calcRow("guvMieteKum","Kumuliert GuV nach Fahrzeugmiete","plain","eur");
+  h+=secRow("Einspeisung Stadtwerke");
+  h+=inputRow("verkauf","Verkauf kWh an Stadtwerke","in","kwh");
+  h+=calcRow("erloes",`Erlös durch Verkauf kWh${p.includeSale?"":" (nicht in GuV)"}`,"blue","eur");
+  h+=`<tr style="--tone:${TONE.blue}"><td class="lbl">Durchschnitt Erlös pro Monat</td>${MONTHS.map(()=>"<td></td>").join("")}<td class="tot" data-out="erloesAvg:T"></td></tr>`;
+  h+=`</tbody></table></div>`+paramCard(yk);
+  view.innerHTML=h;
+  const tbl=document.getElementById("tbl");
+  const typeMap={kwh:"kwh",pub:"kwh",priv:"kwh",pv:"kwh",verkauf:"kwh",eigen:"pct",sessions:"int",km:"int"};
+  const update=()=>fillOutputs(tbl,calcRechnung(y),typeMap);
+  wireInputs(tbl,y,update); update(); wireParams(view,yk);
+}
+function paramCard(yk){
+  const p=state.years[yk].params;
+  const mOpts=MONTHS.map((m,i)=>`<option value="${i}" ${Number(p.switchMonth)===i?"selected":""}>${m}</option>`).join("");
+  return `<details class="card params noprint"><summary>⚙️ Parameter &amp; Notizen ${yk}</summary><div class="pgrid">
+    <label>Bezeichnung Strompreis 1<input type="text" data-p="labelA" value="${esc(p.labelA)}"></label>
+    <label>Strompreis 1 (€/kWh)<input type="number" inputmode="decimal" step="0.0001" data-p="priceA" value="${p.priceA}"></label>
+    <label>Bezeichnung Strompreis 2<input type="text" data-p="labelB" value="${esc(p.labelB)}"></label>
+    <label>Strompreis 2 (€/kWh)<input type="number" inputmode="decimal" step="0.0001" data-p="priceB" value="${p.priceB}"></label>
+    <label>Strompreis 2 gilt ab<select data-p="switchMonth">${mOpts}</select></label>
+    <label>THG-Prämie (€/kWh)<input type="number" inputmode="decimal" step="0.001" data-p="thg" value="${p.thg}"></label>
+    <label>Verkaufspreis Stadtwerke (€/kWh)<input type="number" inputmode="decimal" step="0.001" data-p="sellPrice" value="${p.sellPrice}"></label>
+    <label>CoCharge Erstattung pro kWh (Info)<input type="number" inputmode="decimal" step="0.0001" data-p="coChargePerKwh" value="${Number(p.coChargePerKwh).toFixed(6)}"></label>
+    <label>Provision externe Dienstleistung (%)<input type="number" inputmode="decimal" step="0.1" data-p="provision" value="${p.provision}"></label>
+    <label>Zahlungseingang Gutschrift (Monate Verzug)<input type="number" inputmode="numeric" min="0" max="11" step="1" data-p="delay" value="${p.delay}"></label>
+    <label>Bezeichnung Fremdladung an Wallbox<input type="text" data-p="fremdLabel" value="${esc(p.fremdLabel)}"></label>
+    <label>Bezeichnung sonstige Kosten<input type="text" data-p="sonstigeLabel" value="${esc(p.sonstigeLabel)}"></label>
+    <label class="chk"><input type="checkbox" data-p="includeSale" ${p.includeSale?"checked":""}> Erlös Einspeisung in GuV einrechnen</label>
+    <label class="chk"><input type="checkbox" data-p="showSonstige" ${p.showSonstige?"checked":""}> Zeile „sonstige Kosten“ anzeigen &amp; abziehen</label>
+    <label class="chk"><input type="checkbox" data-p="showPriv" ${p.showPriv?"checked":""}> kWh öffentlich und privat getrennt erfassen</label>
+    <label class="chk"><input type="checkbox" data-p="showFremd" ${p.showFremd?"checked":""}> Zeile „Fremdladung an Wallbox“ anzeigen &amp; abziehen</label>
+    <label class="chk"><input type="checkbox" data-p="showAuswaerts" ${p.showAuswaerts?"checked":""}> „Kosten Mercedes Me komplett“ / auswärts geladen anzeigen &amp; abziehen</label>
+    <label class="chk"><input type="checkbox" data-p="showKm" ${p.showKm?"checked":""}> Gefahrene km &amp; Kosten pro 100 km anzeigen</label>
+  </div><div style="margin-top:14px" class="muted">Notizen ${yk}</div><textarea id="note">${esc(state.years[yk].note)}</textarea></details>`;
+}
+function wireParams(view,yk){
+  const y=state.years[yk];
+  view.querySelectorAll("[data-p]").forEach(el=>el.addEventListener("change",()=>{
+    const k=el.dataset.p;
+    if(el.type==="checkbox") y.params[k]=el.checked;
+    else if(el.type==="number"||el.tagName==="SELECT"){const n=parseFloat(String(el.value).replace(",","."));if(!isFinite(n)){toast("Ungültiger Wert");return;}y.params[k]=n;}
+    else y.params[k]=el.value;
+    ui().paramsOpen=true; save(); render();
+  }));
+  const d=view.querySelector("details.params");
+  if(d){if(ui().paramsOpen) d.open=true; d.addEventListener("toggle",()=>{ui().paramsOpen=d.open;save();});}
+  const note=document.getElementById("note");
+  if(note) note.addEventListener("input",()=>{y.note=note.value;save();});
+}
+
+/* ---------- EÜR Finanzamt ---------- */
+function renderFinanzamt(view,yk){
+  const y=state.years[yk], p=y.params, F0=calcFinanzamt(state,yk);
+  let h="";
+  if(!F0.hasPrev&&p.delay>0) h+=`<div class="warn">Kein Vorjahr ${Number(yk)-1} vorhanden – Zahlungseingänge zu Jahresbeginn aus Vorjahres-Gutschriften werden mit 0 € angesetzt.</div>`;
+  h+=`<div class="grid g-kpi">${kpi("Gutschrift Brutto",F0.T.brutto,"eur",C.pos)}${kpi("Kosten gesamt",-(F0.T.provision+F0.T.kosten+sum(F0.T.exp)),"eur",C.neg,"Provision + Strom + Betriebsausgaben")}${kpi("EÜR 1",F0.T.euer1,"eur",C.acc2)}${kpi("EÜR 2",F0.T.euer2,"eur",C.blue)}</div>`;
+  h+=`<div class="grid g-2" style="margin-bottom:14px">
+    <div class="card" id="bridgeCard"></div>
+    <div class="card"><h2>Je Monat <span class="pill">Monat antippen = Weg zur EÜR 2 im Detail</span></h2><div id="stackBox"></div></div></div>`;
+  h+=`<div class="legend"><span style="--c:var(--in)">Eingabe</span><span class="nob">Gutschrift Netto = CoCharge mit ${p.delay} Monat(en) Zahlungsverzug · Kosten kWh aus der Rechnung</span></div>`;
+  h+=`<div class="tablewrap"><table class="sheet" id="tblF"><thead>${headRow()}</thead><tbody>`;
+  h+=calcRow("kwh","Geladene kWh Brutto","in","kwh");
+  h+=calcRow("brutto","Gutschrift Brutto","in","eur");
+  h+=calcRow("provision",`Provision externe Dienstleistung ${String(p.provision).replace(".",",")} %`,"red","eur");
+  h+=calcRow("kosten","Kosten kWh","red","eur");
+  h+=calcRow("netto","Gutschrift Netto","green","eur");
+  h+=calcRow("euer1","EÜR 1","green","eur",true);
+  y.fa.forEach((r,i)=>{
+    h+=`<tr style="--tone:${TONE.red}"><td class="lbl"><div style="display:flex;gap:4px;align-items:center"><input class="name" data-fa-name="${i}" value="${esc(r.name)}" aria-label="Bezeichnung Betriebsausgabe">
+      <button type="button" class="btn danger sm noprint" data-fa-del="${i}" aria-label="Zeile löschen">✕</button></div></td>`+
+      r.vals.map((_,m)=>`<td class="cell-in"><input type="text" inputmode="decimal" data-key="fa${i}" data-m="${m}" data-type="eur" aria-label="${esc(r.name)} ${MONTHS[m]}"></td>`).join("")+
+      `<td class="tot" data-out="exp${i}:T"></td></tr>`;
+  });
+  h+=`<tr class="noprint"><td class="lbl"><button type="button" class="btn sm" id="btnAddFa">+ Betriebsausgabe</button></td><td colspan="13"></td></tr>`;
+  h+=calcRow("euer2","EÜR 2","green","eur",true);
+  h+=`</tbody></table></div>`;
+  h+=`<div class="card" style="margin-top:14px"><h2>Strompreise ${yk}</h2><div class="muted">${esc(p.labelA)}: <b style="color:var(--text)">${fmt(p.priceA,"price")}</b> · ${esc(p.labelB)}: <b style="color:var(--text)">${fmt(p.priceB,"price")}</b> (ab ${MONTHS[p.switchMonth]}) – änderbar unter „Rechnung“ → Parameter.</div></div>`;
+  view.innerHTML=h;
+  const tbl=document.getElementById("tblF");
+  const drawCharts=(F)=>{
+    let bm=ui().bridgeM; if(!(bm>=0&&bm<=11)) bm=-1;
+    const bc=document.getElementById("bridgeCard");
+    bc.innerHTML=`<h2>Weg zur EÜR 2 <span class="seg" style="margin-left:auto"><select id="bridgeSel" aria-label="Zeitraum" style="border:0;background:transparent;padding:3px 6px;font-weight:600;font-size:12px;color:var(--text)">
+      <option value="-1"${bm<0?" selected":""}>Gesamtjahr ${yk}</option>${MONTHS.map((n,i)=>`<option value="${i}"${bm===i?" selected":""}>${n}</option>`).join("")}</select></span></h2>${euerBridge(y,F,bm)}`;
+    document.getElementById("bridgeSel").addEventListener("change",e=>{ui().bridgeM=Number(e.target.value);save();drawCharts(calcFinanzamt(state,yk));});
+    const sb=document.getElementById("stackBox");
+    sb.innerHTML=euerStack(y,F,bm);
+    sb.querySelectorAll("[data-sm]").forEach(r=>r.addEventListener("click",()=>{const m=Number(r.dataset.sm);ui().bridgeM=(ui().bridgeM===m?-1:m);save();drawCharts(calcFinanzamt(state,yk));}));
+  };
+  const update=()=>{const F=calcFinanzamt(state,yk);F.T.exp.forEach((v,i)=>F.T["exp"+i]=v);fillOutputs(tbl,F,{kwh:"kwh"});
+    const ks=view.querySelectorAll(".g-kpi .kpi .v");[F.T.brutto,-(F.T.provision+F.T.kosten+sum(F.T.exp)),F.T.euer1,F.T.euer2].forEach((v,i)=>{if(ks[i]){ks[i].textContent=fmt(v,"eur");ks[i].className="v "+signCls(v);}});
+    drawCharts(F);fitSoon();};
+  wireInputs(tbl,y,update); update();
+  tbl.querySelectorAll("[data-fa-name]").forEach(el=>el.addEventListener("change",()=>{y.fa[Number(el.dataset.faName)].name=el.value||"Betriebsausgabe";save();drawCharts(calcFinanzamt(state,yk));}));
+  tbl.querySelectorAll("[data-fa-del]").forEach(el=>el.addEventListener("click",()=>{const i=Number(el.dataset.faDel);
+    if(confirm(`Zeile „${y.fa[i].name}“ löschen?`)){y.fa.splice(i,1);save();render();}}));
+  document.getElementById("btnAddFa").addEventListener("click",()=>{y.fa.push({name:"Neue Betriebsausgabe",vals:blank12()});save();render();});
+}
+
+/* ---------- Jahresvergleich ---------- */
+function cmpSelection(all){
+  let sel=Array.isArray(ui().cmpYears)?ui().cmpYears.filter(k=>all.includes(k)):null;
+  if(!sel||!sel.length) sel=all.slice(-5);
+  return all.filter(k=>sel.includes(k));
+}
+function renderCompare(view){
+  const all=yearKeys();
+  if(!all.length){view.innerHTML=`<div class="card">Noch kein Jahr angelegt.</div>`;return;}
+  const keys=cmpSelection(all);
+  const data=keys.map(k=>({k,R:calcRechnung(state.years[k]),F:calcFinanzamt(state,k)}));
+  const rows=[
+    ["Geladene kWh gesamt",d=>d.R.T.kwh,"int"],["PV-Erzeugung (kWh)",d=>d.R.T.pv,"int"],["% Eigenversorgung PV",d=>d.R.T.eigen,"pct"],
+    ["Kosten kWh",d=>d.R.T.kosten,"eur"],["Gutschrift CoCharge",d=>d.R.T.cocharge,"eur"],["GuV Wallbox",d=>d.R.T.guv,"eur",1],
+    ["Ladevorgänge",d=>d.R.T.sessions,"int"],["Ø GuV pro Ladevorgang",d=>d.R.T.guvLade,"eur"],["THG-Prämie (erwartet)",d=>d.R.T.thg,"eur"],
+    ["GuV nach THG-Prämie",d=>d.R.T.guvThg,"eur",1],["Miete + Sonderzahlungen",d=>d.R.T.miete+d.R.T.sonder,"eur"],["GuV nach Fahrzeugmiete",d=>d.R.T.guvMiete,"eur",1],
+    ["Erlös Einspeisung",d=>d.R.T.erloes,"eur"],["EÜR 1 (Finanzamt)",d=>d.F.T.euer1,"eur"],["EÜR 2 (Finanzamt)",d=>d.F.T.euer2,"eur",1]];
+  const pick=`<div class="card" style="margin-bottom:14px"><h2>Jahre im Vergleich <span class="pill">${keys.length} von ${all.length} ausgewählt</span></h2>
+    <div class="ysel" id="cmpYears">${all.map(k=>`<label class="ychk"><input type="checkbox" value="${k}" ${keys.includes(k)?"checked":""}><span>${k}</span></label>`).join("")}</div>
+    <div class="cmpbar"><button type="button" class="btn sm" data-q="2">Letzte 2</button><button type="button" class="btn sm" data-q="3">Letzte 3</button><button type="button" class="btn sm" data-q="5">Letzte 5</button><button type="button" class="btn sm" data-q="all">Alle</button></div></div>`;
+  view.innerHTML=pick+`<div class="grid g-2" style="margin-bottom:14px">
+    <div class="card"><h2>Ergebnis je Jahr</h2>${groupBars([{d:data.map(d=>d.R.T.guv),c:"#a78bfa",n:"GuV"},{d:data.map(d=>d.R.T.guvThg),c:"#34d399",n:"nach THG"},{d:data.map(d=>d.R.T.guvMiete),c:"#f87171",n:"nach Miete"},{d:data.map(d=>d.F.T.euer2),c:"#60a5fa",n:"EÜR 2"}],keys,"€")}</div>
+    <div class="card"><h2>Energie je Jahr (kWh)</h2>${groupBars([{d:data.map(d=>d.R.T.kwh),c:"#22d3ee",n:"Geladen"},{d:data.map(d=>d.R.T.pv),c:"#fbbf24",n:"PV"},{d:data.map(d=>d.R.T.verkauf),c:"#60a5fa",n:"Einspeisung"}],keys,"kWh")}</div></div>
+  <div class="card"><h2>Kennzahlen im Vergleich</h2><div class="tablewrap" style="border:0;background:transparent"><table class="cmp"><thead><tr><th>Kennzahl</th>${keys.map(k=>`<th>${k}</th>`).join("")}</tr></thead><tbody>`+
+    rows.map(([l,f,t,b])=>`<tr${b?' style="font-weight:700"':""}><td>${l}</td>${data.map(d=>{const v=f(d);return `<td class="${t==="eur"&&b?signCls(v):""}">${fmt(v,t)}</td>`;}).join("")}</tr>`).join("")+
+    `</tbody></table></div></div>`;
+  const setSel=list=>{ui().cmpYears=list;save();render();};
+  view.querySelectorAll("#cmpYears input").forEach(cb=>cb.addEventListener("change",()=>{
+    const list=[...view.querySelectorAll("#cmpYears input:checked")].map(i=>i.value);
+    if(!list.length){cb.checked=true;toast("Mindestens ein Jahr auswählen");return;}
+    setSel(list);}));
+  view.querySelectorAll("[data-q]").forEach(b=>b.addEventListener("click",()=>setSel(b.dataset.q==="all"?all.slice():all.slice(-Number(b.dataset.q)))));
+}
+
+/* ======================= DIAGRAMME (SVG) ======================= */
+let CW=640,CH=290,PL=62,PR=12,PT=16,PB=50;
+function chartSize(){const s=window.innerWidth<600;CW=s?380:640;CH=s?270:290;PL=s?54:62;}
+let gid=0;
+function scale(vals){
+  const f=vals.filter(isFinite);
+  let mn=Math.min(0,...f),mx=Math.max(0,...f);
+  if(mn===mx) mx=mn+1;
+  const pad=(mx-mn)*0.08; if(mx>0) mx+=pad; if(mn<0) mn-=pad;
+  const step=niceStep((mx-mn)/5), ticks=[];
+  mn=Math.floor(mn/step)*step; mx=Math.ceil(mx/step)*step;
+  for(let t=mn;t<=mx+1e-9;t+=step) ticks.push(Math.round(t*1e6)/1e6);
+  return {y:v=>PT+(mx-v)/(mx-mn)*(CH-PT-PB),ticks,mn,mx};
+}
+function tickLbl(t,unit){const u=unit==="€"?" €":"";if(Math.abs(t)>=1000)return fmtNum(1).format(t/1000)+(u?" T€":" Tsd.");return fmtNum(Math.abs(t)%1?1:0).format(t)+u;}
+function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r||1)));const f=r/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p;}
+function axes(s,labels,unit){
+  let g="";
+  s.ticks.forEach(t=>{g+=`<line x1="${PL}" x2="${CW-PR}" y1="${s.y(t)}" y2="${s.y(t)}" stroke="${t===0?"var(--zero)":"var(--grid)"}" ${t===0?"":'stroke-dasharray="3 4"'}/><text x="${PL-8}" y="${s.y(t)+4}" font-size="11" text-anchor="end" fill="var(--muted)">${tickLbl(t,unit)}</text>`;});
+  const bw=(CW-PL-PR)/labels.length;
+  labels.forEach((l,i)=>{g+=`<text x="${PL+bw*i+bw/2}" y="${CH-PB+18}" font-size="11" text-anchor="middle" fill="var(--muted)">${esc(l)}</text>`;});
+  return {g,bw};
+}
+function legend(items){let x=PL;return items.map(it=>{const s=`<circle cx="${x+5}" cy="${CH-12}" r="5" fill="${it.c}"/><text x="${x+14}" y="${CH-8}" font-size="11.5" fill="var(--text)">${esc(it.n)}</text>`;x+=26+it.n.length*6.6;return s;}).join("");}
+function svgWrap(inner,defs,h){return `<svg class="chart" viewBox="0 0 ${CW} ${h||CH}" role="img" preserveAspectRatio="xMidYMid meet"><defs>${defs||""}</defs>${inner}</svg>`;}
+function grad(id,c){return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="1"/><stop offset="1" stop-color="${c}" stop-opacity=".45"/></linearGradient>`;}
+function rbar(x,y0,y1,w,fill,title,r){
+  const top=Math.min(y0,y1),h=Math.max(1.5,Math.abs(y1-y0));r=r==null?Math.min(5,w/2,h/2):Math.min(r,w/2,h/2);
+  return `<rect x="${x}" y="${top}" width="${w}" height="${h}" rx="${r}" fill="${fill}"><title>${title}</title></rect>`;
+}
+function barLine(bars,line){
+  const id="g"+(++gid), s=scale(bars.concat(line)), a=axes(s,MONTHS_S,"€"); let g=a.g;
+  bars.forEach((v,i)=>{if(!isFinite(v))return;g+=rbar(PL+a.bw*i+a.bw*.22,s.y(0),s.y(v),a.bw*.56,`url(#${id}${v<0?"n":"p"})`,`${MONTHS[i]}: ${fmt(v,"eur")}`);});
+  const pts=line.map((v,i)=>[PL+a.bw*i+a.bw/2,s.y(v)]);
+  g+=`<path d="M${pts[0][0]},${s.y(0)} L${pts.map(p=>p.join(",")).join(" L")} L${pts[11][0]},${s.y(0)} Z" fill="url(#${id}a)"/>`;
+  g+=`<polyline fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p=>p.join(",")).join(" ")}"/>`;
+  pts.forEach((p,i)=>g+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--bg)" stroke="#22d3ee" stroke-width="2"><title>${MONTHS[i]} kumuliert: ${fmt(line[i],"eur")}</title></circle>`);
+  g+=legend([{c:"#34d399",n:"Gewinn"},{c:"#f87171",n:"Verlust"},{c:"#22d3ee",n:"Kumuliert"}]);
+  return svgWrap(g,grad(id+"p","#34d399")+grad(id+"n","#f87171")+`<linearGradient id="${id}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee" stop-opacity=".22"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient>`);
+}
+function lines(series){
+  const s=scale(series.flatMap(x=>x.d)), a=axes(s,MONTHS_S,"€"); let g=a.g;
+  series.forEach(se=>{
+    const pts=se.d.map((v,i)=>[PL+a.bw*i+a.bw/2,s.y(v)]);
+    g+=`<polyline fill="none" stroke="${se.c}" stroke-width="2.6" stroke-linejoin="round" points="${pts.map(p=>p.join(",")).join(" ")}"/>`;
+    pts.forEach((p,i)=>g+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--bg)" stroke="${se.c}" stroke-width="2"><title>${se.n} ${MONTHS[i]}: ${fmt(se.d[i],"eur")}</title></circle>`);
+  });
+  return svgWrap(g+legend(series));
+}
+function groupBars(series,labels,unit){
+  const id="g"+(++gid), s=scale(series.flatMap(x=>x.d)), a=axes(s,labels,unit); let g=a.g;
+  const n=series.length, w=a.bw*.76/n;
+  series.forEach((se,j)=>se.d.forEach((v,i)=>{if(!isFinite(v))return;
+    g+=rbar(PL+a.bw*i+a.bw*.12+w*j+.5,s.y(0),s.y(v),Math.max(1,w-1.5),`url(#${id}_${j})`,`${se.n} ${labels[i]}: ${fmt(v,unit==="€"?"eur":"kwh")}${unit==="kWh"?" kWh":""}`);}));
+  return svgWrap(g+legend(series),series.map((se,j)=>grad(id+"_"+j,se.c)).join(""));
+}
+function spark(d){
+  const W=600,H=60,f=d.filter(isFinite);let mn=Math.min(0,...f),mx=Math.max(0,...f);if(mn===mx)mx=mn+1;
+  const x=i=>i*W/11,y=v=>4+(mx-v)/(mx-mn)*(H-8);
+  const pts=d.map((v,i)=>`${x(i)},${y(v)}`).join(" L");
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:60px;margin-top:12px" aria-hidden="true">
+    <defs><linearGradient id="spk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+    <linearGradient id="spa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee" stop-opacity=".25"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient></defs>
+    <line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--grid)" stroke-dasharray="3 4"/>
+    <path d="M0,${y(0)} L${pts} L${W},${y(0)} Z" fill="url(#spa)"/><path d="M${pts}" fill="none" stroke="url(#spk)" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>`;
+}
+
+/* ---------- EÜR Finanzamt: Bestandteile bis zur EÜR 2 ---------- */
+const EXP_COLORS=["#fb923c","#f472b6","#c084fc","#94a3b8","#e879f9","#f43f5e","#2dd4bf","#facc15"];
+/* Liefert die Bestandteile (Vorzeichen: + Einnahme, − Kosten) je Monat */
+function euerParts(y,F){
+  const parts=[
+    {n:"Gutschrift Brutto",c:"#34d399",d:F.brutto.slice()},
+    {n:"Provision",c:"#fbbf24",d:F.provision.map(v=>-v)},
+    {n:"Kosten kWh",c:"#f87171",d:F.kosten.map(v=>-v)}
+  ];
+  y.fa.forEach((r,i)=>parts.push({n:r.name,c:EXP_COLORS[i%EXP_COLORS.length],d:F.exp[i].map(v=>-v),exp:true}));
+  return parts;
+}
+function hLegend(items){
+  return `<div class="hleg">${items.map(it=>`<span><i class="${it.k||""}" style="background:${it.c}"></i>${esc(it.n)}</span>`).join("")}</div>`;
+}
+/* Gestapelte Monatsbalken: Einnahmen nach oben, Kosten nach unten, Linie = EÜR 2 */
+function euerStack(y,F,selM){
+  const parts=euerParts(y,F).filter(p=>!p.exp||p.d.some(v=>Math.abs(v)>0.004));
+  const pos=Array(12).fill(0),neg=Array(12).fill(0);
+  parts.forEach(p=>p.d.forEach((v,m)=>{if(v>0)pos[m]+=v;else neg[m]+=v;}));
+  const s=scale(pos.concat(neg,F.euer2)), yv=s.y;
+  const a=axes(s,MONTHS_S,"€"); let g="";
+  if(selM>=0) g+=`<rect x="${PL+a.bw*selM+1}" y="${PT-6}" width="${a.bw-2}" height="${CH-PT-PB+12}" rx="8" fill="var(--acc)" opacity=".12"/>`;
+  g+=a.g;
+  const w=a.bw*.58;
+  for(let m=0;m<12;m++){
+    let up=0,dn=0; const x=PL+a.bw*m+(a.bw-w)/2;
+    parts.forEach(p=>{const v=p.d[m]; if(!isFinite(v)||Math.abs(v)<0.005) return;
+      if(v>0){g+=rbar(x,yv(up),yv(up+v),w,p.c,`${MONTHS[m]} · ${p.n}: ${fmt(v,"eur")}`,2);up+=v;}
+      else{g+=rbar(x,yv(dn),yv(dn+v),w,p.c,`${MONTHS[m]} · ${p.n}: ${fmt(v,"eur")}`,2);dn+=v;}
+    });
+  }
+  const pts=F.euer2.map((v,i)=>[PL+a.bw*i+a.bw/2,yv(v)]);
+  g+=`<polyline fill="none" stroke="#60a5fa" stroke-width="2.6" stroke-linejoin="round" points="${pts.map(p=>p.join(",")).join(" ")}"/>`;
+  pts.forEach((p,i)=>g+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--bg)" stroke="#60a5fa" stroke-width="2.2"><title>${MONTHS[i]} · EÜR 2: ${fmt(F.euer2[i],"eur")}</title></circle>`);
+  for(let m=0;m<12;m++) g+=`<rect data-sm="${m}" x="${PL+a.bw*m}" y="0" width="${a.bw}" height="${CH}" fill="transparent" style="cursor:pointer"><title>${MONTHS[m]}: EÜR 2 ${fmt(F.euer2[m],"eur")}</title></rect>`;
+  return svgWrap(g,"",CH)+hLegend(parts.map(p=>({n:p.n,c:p.c})).concat([{n:"EÜR 2",c:"#60a5fa",k:"ln"}]));
+}
+/* Wasserfall (horizontal, handyfreundlich): Gutschrift Brutto → Kosten → EÜR 1 → Betriebsausgaben → EÜR 2 */
+function euerBridge(y,F,m){
+  const pick=d=>m>=0?d[m]:sum(d);
+  const brutto=pick(F.brutto),prov=pick(F.provision),kost=pick(F.kosten),e1=pick(F.euer1),e2=pick(F.euer2);
+  const steps=[{n:"Gutschrift Brutto",v:brutto,c:"#34d399",t:"start"},
+    {n:"− Provision",v:-prov,c:"#fbbf24"},{n:"− Kosten kWh",v:-kost,c:"#f87171"},
+    {n:"= EÜR 1",v:e1,c:"#a78bfa",t:"total"}];
+  let any=false;
+  y.fa.forEach((r,i)=>{const v=pick(F.exp[i]);if(Math.abs(v)>0.004){any=true;steps.push({n:"− "+r.name,v:-v,c:EXP_COLORS[i%EXP_COLORS.length]});}});
+  steps.push({n:"= EÜR 2",v:e2,c:"#60a5fa",t:"total"});
+  // laufende Summe
+  let run=0; steps.forEach(s=>{if(s.t){s.a=0;s.b=s.v;run=s.v;}else{s.a=run;s.b=run+s.v;run=s.b;}});
+  const small=CW<500, LW=small?128:200, VW=small?78:96, RH=small?34:36, top=8;
+  const H=top+steps.length*RH+8;
+  let mn=Math.min(0,...steps.map(s=>Math.min(s.a,s.b))),mx=Math.max(0,...steps.map(s=>Math.max(s.a,s.b)));
+  if(mx-mn<1){mx=mn+1;}
+  const x0=LW+6,x1=CW-VW-6, X=v=>x0+(v-mn)/(mx-mn)*(x1-x0);
+  let g=`<line x1="${X(0)}" x2="${X(0)}" y1="${top-4}" y2="${H-4}" stroke="var(--zero)"/>`;
+  const trunc=(t,n)=>t.length>n?t.slice(0,n-1)+"…":t;
+  steps.forEach((s,i)=>{
+    const yy=top+i*RH, bh=RH-12, by=yy+6;
+    const xa=X(Math.min(s.a,s.b)), wb=Math.max(2,Math.abs(X(s.b)-X(s.a)));
+    if(s.t) g+=`<rect x="0" y="${yy+1}" width="${CW}" height="${RH-2}" rx="8" fill="${s.c}" opacity=".08"/>`;
+    g+=`<text x="6" y="${yy+RH/2+4}" font-size="${small?11:12}" font-weight="${s.t?700:500}" fill="${s.t?"var(--text)":"var(--muted)"}">${esc(trunc(s.n,small?19:30))}<title>${esc(s.n)}</title></text>`;
+    g+=`<rect x="${xa}" y="${by}" width="${wb}" height="${bh}" rx="5" fill="${s.c}" opacity="${s.t?1:.9}"><title>${esc(s.n)}: ${fmt(s.v,"eur")}</title></rect>`;
+    if(i<steps.length-1){const nx=X(s.b);g+=`<line x1="${nx}" x2="${nx}" y1="${by+bh}" y2="${by+RH}" stroke="var(--muted)" stroke-dasharray="2 3"/>`;}
+    const col=s.t?(s.v<-0.004?"var(--neg)":"var(--text)"):(s.v<-0.004?"var(--neg)":"var(--pos)");
+    g+=`<text x="${CW-4}" y="${yy+RH/2+4}" font-size="${small?11.5:12.5}" font-weight="${s.t?800:600}" text-anchor="end" fill="${col}">${fmt(s.v,"eur")}</text>`;
+  });
+  const hint=!any?`<div class="muted" style="font-size:12px;margin-top:6px">Keine Betriebsausgaben ${m>=0?"im "+MONTHS[m]:"im Jahr"} erfasst – EÜR 2 = EÜR 1.</div>`:"";
+  return svgWrap(g,"",H)+hint;
+}
+/* ======================= START ======================= */
+state=load();
+lastDataStr=dataOf(state);
+try{localStorage.setItem(STORE_KEY+"-test","1");localStorage.removeItem(STORE_KEY+"-test");}catch(e){storageOK=false;}
+if(!VIEWS.some(v=>v[0]===state.active.view)) state.active.view="uebersicht";
+document.getElementById("btnTheme").addEventListener("click",()=>{ui().theme=document.documentElement.getAttribute("data-theme")==="light"?"dark":"light";save();render();});
+document.getElementById("btnMenu").addEventListener("click",e=>{e.stopPropagation();document.getElementById("menu").classList.toggle("open");});
+document.addEventListener("click",e=>{const m=document.getElementById("menu");if(!m.contains(e.target))m.classList.remove("open");});
+document.getElementById("fileImport").addEventListener("change",e=>{if(e.target.files[0])importFile(e.target.files[0]);e.target.value="";});
+document.getElementById("formYear").addEventListener("submit",e=>{e.preventDefault();if(addYear())document.getElementById("dlgYear").close();});
+document.getElementById("dlgCancel").addEventListener("click",()=>document.getElementById("dlgYear").close());
+let lastSmall=window.innerWidth<600;
+window.addEventListener("resize",()=>{const s=window.innerWidth<600;if(s!==lastSmall&&!document.activeElement.matches("input,textarea,select")){lastSmall=s;render();}});
+document.getElementById("btnBackup").addEventListener("click",openBackupDlg);
+if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+window.addEventListener("resize",fitSoon);
+render(); save();
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(()=>{});
+if(!storageOK) setSaveState("⚠ Browser-Speicher nicht verfügbar – bitte „Sicherung speichern“ nutzen");
+</script>
+</body>
+</html>
