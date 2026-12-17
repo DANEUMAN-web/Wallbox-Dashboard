@@ -253,6 +253,28 @@ td.cell-in.fl-neu{animation:cellNeu .95s ease}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* PDF-Bericht (nur beim Drucken sichtbar) */
 #printReport{display:none}
+/* OneDrive-Verbindung */
+.odcard{border:1px solid var(--border);border-radius:14px;padding:12px;margin:8px 0 12px;background:var(--card)}
+.odhead{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.odpill{margin-left:auto;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--card2);color:var(--muted);white-space:nowrap}
+.odpill.ok{background:rgba(52,211,153,.18);color:var(--pos)}
+.odpill.pending,.odpill.sync,.odpill.offline{background:rgba(251,191,36,.18);color:var(--warn)}
+.odpill.auth,.odpill.conflict,.odpill.error{background:rgba(248,113,113,.18);color:var(--neg)}
+.odrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.odrow .btn{flex:1 1 130px}
+.small{font-size:12.5px;line-height:1.5}.tiny{font-size:11.5px;line-height:1.45}
+code.uri{display:block;word-break:break-all;background:var(--card2);padding:6px 8px;border-radius:8px;margin-top:4px;font-size:11.5px;user-select:all;-webkit-user-select:all}
+.odmsg{font-size:12.5px;line-height:1.45;padding:8px 10px;border-radius:10px;margin-top:10px}
+.odmsg.err{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.4)}
+.odmsg.warn{background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.4)}
+details.mansec>summary,details.odset>summary{cursor:pointer;font-weight:650;font-size:13px;padding:6px 0}
+details.odset{margin-top:10px}
+#btnBackup[data-cs]:not([data-cs="off"])::after{content:"";position:absolute;right:6px;top:6px;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 2px var(--bg);background:var(--muted)}
+#btnBackup[data-cs="ok"]::after{background:var(--pos)}
+#btnBackup[data-cs="pending"]::after,#btnBackup[data-cs="sync"]::after,#btnBackup[data-cs="offline"]::after{background:var(--warn)}
+#btnBackup[data-cs="sync"]::after{animation:odpulse 1s ease-in-out infinite}
+#btnBackup[data-cs="auth"]::after,#btnBackup[data-cs="conflict"]::after,#btnBackup[data-cs="error"]::after{background:var(--neg)}
+@keyframes odpulse{50%{opacity:.25}}
 @media (max-width:860px){
   .app{padding:0 12px calc(92px + env(safe-area-inset-bottom))}
   .views{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));margin:0;width:auto;z-index:30;justify-content:space-around;
@@ -316,7 +338,7 @@ td.cell-in.fl-neu{animation:cellNeu .95s ease}
         <div style="min-width:0"><h1>EÜR Wallbox</h1><div class="sub" id="saveState">Einnahmen-Überschuss-Rechnung · OHS 3</div></div>
       </div>
       <div class="grow"></div>
-      <button class="icon-btn" type="button" id="btnBackup" aria-label="Sicherung in OneDrive" title="Sicherung in OneDrive" data-due="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H8a5 5 0 1 1 1.4-9.8A6 6 0 0 1 21 11.5 3.8 3.8 0 0 1 17.5 19z"/><path d="M12 16v-5M9.5 13.5 12 11l2.5 2.5"/></svg></button>
+      <button class="icon-btn" type="button" id="btnBackup" aria-label="OneDrive &amp; Sicherung" title="OneDrive &amp; Sicherung" data-due="0" data-cs="off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H8a5 5 0 1 1 1.4-9.8A6 6 0 0 1 21 11.5 3.8 3.8 0 0 1 17.5 19z"/><path d="M12 16v-5M9.5 13.5 12 11l2.5 2.5"/></svg></button>
       <button class="icon-btn" type="button" id="btnTheme" aria-label="Hell/Dunkel umschalten" title="Hell/Dunkel"></button>
       <div style="position:relative">
         <button class="icon-btn" type="button" id="btnMenu" aria-label="Menü" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
@@ -484,16 +506,16 @@ function normalize(s){
   return s;
 }
 let saveTimer=null;
-function save(){
+function saveNow(){
   clearTimeout(saveTimer);
-  saveTimer=setTimeout(()=>{
-    const ds=dataOf(state), changed=ds!==lastDataStr;
-    if(changed){lastDataStr=ds;state.meta.updatedAt=Date.now();}
-    try{localStorage.setItem(STORE_KEY,JSON.stringify(state));storageOK=true;updateBackupState();
-      const bb=document.getElementById("btnBackup");if(bb)bb.dataset.due=backupDue()?"1":"0";}
-    catch(e){storageOK=false;setSaveState("⚠ Speichern im Browser nicht möglich – bitte „Sicherung speichern“ nutzen");}
-  },250);
+  const ds=dataOf(state), changed=ds!==lastDataStr;
+  if(changed){lastDataStr=ds;state.meta.updatedAt=Date.now();}
+  try{localStorage.setItem(STORE_KEY,JSON.stringify(state));storageOK=true;updateBackupState();
+    const bb=document.getElementById("btnBackup");if(bb)bb.dataset.due=backupDue()?"1":"0";}
+  catch(e){storageOK=false;setSaveState("⚠ Speichern im Browser nicht möglich – bitte „Sicherung speichern“ nutzen");}
+  if(changed&&typeof cloudOnChange==="function") cloudOnChange();
 }
+function save(){clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,250);}
 function setSaveState(t){const el=document.getElementById("saveState");if(el)el.textContent=t;}
 function yearKeys(s){return Object.keys((s||state).years).sort((a,b)=>Number(a)-Number(b));}
 /* Hinweis-Einblendung: liegt ein Dialog offen, wird die Meldung IN den Dialog gehängt,
@@ -726,7 +748,7 @@ function importFile(file){
       state=normalize({version:1,years:s.years,labels:s.labels||state.labels||{},active:keep.active,ui:keep.ui,meta:{}});
       lastDataStr=dataOf(state);const now=Date.now();
       state.meta={updatedAt:now,backupAt:s.savedAt?new Date(s.savedAt).getTime():now,backupOf:now};
-      persistLocal();updateBackupState();render();toast("Sicherung geladen");}
+      persistLocal();updateBackupState();render();toast("Sicherung geladen");if(cloudOn())cloudOnChange();}
     catch(e){alert("Die Datei ist keine gültige Sicherung dieses Dashboards.\n\nBitte eine Datei „EUER_Wallbox_Sicherung_….txt“ oder „….json“ auswählen.");}
   };
   r.readAsText(file);
@@ -898,13 +920,17 @@ function backupJson(){return JSON.stringify({version:1,app:"EÜR Wallbox",savedA
 function backupName(ext){return `EUER_Wallbox_Sicherung_${stamp()}.${ext||"json"}`;}
 function shareFile(json){return new File([json],backupName("txt"),{type:"text/plain"});}
 function changedSinceBackup(){return hasRealData(state)&&(state.meta.updatedAt||0)>(state.meta.backupOf||0);}
-function backupDue(){return changedSinceBackup()&&(!state.meta.backupAt||Date.now()-state.meta.backupAt>BK_REMIND_DAYS*864e5);}
+function backupDue(){if(typeof cloudOn==="function"&&cloudOn())return false;return changedSinceBackup()&&(!state.meta.backupAt||Date.now()-state.meta.backupAt>BK_REMIND_DAYS*864e5);}
 function fmtDate(t){return new Date(t).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"});}
 function markBackup(){state.meta.backupAt=Date.now();state.meta.backupOf=state.meta.updatedAt||0;persistLocal();updateBackupState();render();}
 function updateBackupState(){
   const m=state.meta, t=new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
   let s="Gespeichert "+t;
-  if(m.backupAt) s+=" · Sicherung "+fmtDate(m.backupAt)+(changedSinceBackup()?" (neue Änderungen)":" ✓");
+  if(typeof cloudOn==="function"&&cloudOn()){
+    const lt=od.lastSync?new Date(od.lastSync).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}):"";
+    s+=" · ☁ "+({ok:"OneDrive ✓ "+lt,pending:"OneDrive: gleich …",sync:"OneDrive: speichert …",auth:"OneDrive: Anmeldung nötig",conflict:"OneDrive: bitte prüfen",offline:"OneDrive: offline",error:"OneDrive: Fehler"}[odStatus]||"OneDrive");
+  }
+  else if(m.backupAt) s+=" · Sicherung "+fmtDate(m.backupAt)+(changedSinceBackup()?" (neue Änderungen)":" ✓");
   else if(hasRealData(state)) s+=" · ⚠ noch keine Sicherung";
   setSaveState(s);
 }
@@ -920,17 +946,21 @@ function openBackupDlg(){
   const canShare=canShareBackup();
   const canPick=!!window.showSaveFilePicker;
   const last=m.backupAt?`Letzte Sicherung: <b style="color:var(--text)">${fmtDate(m.backupAt)}</b>${changedSinceBackup()?" – seitdem geändert":" – aktuell"}`:"Noch keine Sicherung erstellt.";
-  d.innerHTML=`<h3>Sicherung in OneDrive</h3>
-    <div class="muted" style="font-size:13px;margin-bottom:12px">${last}</div>
+  const on=typeof cloudOn==="function"&&cloudOn();
+  d.innerHTML=`<h3>OneDrive &amp; Sicherung</h3>
+    <div id="odBox"></div>
+    <details class="mansec" ${on?"":"open"}><summary>Manuelle Sicherung als Datei</summary>
+    <div class="muted" style="font-size:13px;margin:4px 0 12px">${last}</div>
     <div class="bkstatus" id="bkStatus" role="status" aria-live="polite"></div>
     ${canShare?`<div style="font-size:13px;margin-bottom:12px"><b>So geht’s am Handy:</b> „In OneDrive sichern“ tippen → <b>OneDrive</b> wählen → Ordner (z. B. <i>EÜR Wallbox</i>) auswählen → Hochladen.<div class="muted" style="font-size:12px;margin-top:4px">Die Datei endet auf <b>.txt</b> – das ist gewollt, damit Android sie teilen darf. Laden funktioniert ganz normal.</div></div>`:""}
     ${canPick&&!canShare?`<div style="font-size:13px;margin-bottom:12px">Im Speichern-Dialog deinen <b>OneDrive</b>-Ordner (z. B. <i>OneDrive › EÜR Wallbox</i>) auswählen.</div>`:""}
     <div style="display:flex;flex-direction:column;gap:8px">
-      ${canShare?`<button class="btn primary" type="button" data-b="share">In OneDrive sichern</button>`:""}
-      ${canPick?`<button class="btn ${canShare?"":"primary"}" type="button" data-b="pick">Speichern unter …</button>`:""}
-      <button class="btn ${canShare||canPick?"":"primary"}" type="button" data-b="dl">Herunterladen (Ordner „Downloads“)</button>
-      <button class="btn" type="button" data-b="close">Schließen</button></div>`;
+      ${canShare?`<button class="btn ${on?"":"primary"}" type="button" data-b="share">Datei in OneDrive teilen</button>`:""}
+      ${canPick?`<button class="btn ${canShare||on?"":"primary"}" type="button" data-b="pick">Speichern unter …</button>`:""}
+      <button class="btn ${canShare||canPick||on?"":"primary"}" type="button" data-b="dl">Herunterladen (Ordner „Downloads“)</button></div></details>
+    <div class="dlg-actions" style="margin-top:14px"><button class="btn" type="button" data-b="close">Schließen</button></div>`;
   d.querySelectorAll("[data-b]").forEach(b=>b.addEventListener("click",()=>backupAction(b.dataset.b)));
+  if(typeof renderOdBox==="function") renderOdBox();
   if(!d.open) d.showModal();
 }
 const DL_HINT="Danach in der <b>OneDrive</b>-App: <b>+</b> → <b>Hochladen</b> → Ordner <b>Downloads</b> → Sicherungsdatei wählen.";
@@ -965,6 +995,309 @@ async function backupAction(a){
     const name=backupName("json");
     download(name,json,"application/json");markBackup();
     bkStatus(`✓ Sicherung <b>${esc(name)}</b> in <b>Downloads</b> gespeichert.<br>${DL_HINT}`,"ok");
+  }
+}
+/* ======================= ONEDRIVE: AUTOMATISCH SPEICHERN (Microsoft Graph · OAuth 2.0 mit PKCE) ======================= */
+/* Ablauf: einmal verbinden → nach jeder Änderung wird EINE Datei im OneDrive-Ordner überschrieben.
+   Schutz vor Datenverlust: vor jedem Hochladen wird geprüft, ob die Datei inzwischen von einem anderen Gerät geändert wurde (eTag). */
+const OD_KEY="euer-wallbox-onedrive";
+const OD_FILE="EUER_Wallbox_Daten.json";
+const OD_AUTH="https://login.microsoftonline.com/consumers/oauth2/v2.0";
+const OD_GRAPH="https://graph.microsoft.com/v1.0";
+const OD_SCOPE="openid profile offline_access Files.ReadWrite";
+const OD_RT_LIFE=23.5*3600e3;   // Refresh-Token von Web-Apps (SPA) gilt max. 24 h
+const OD_GUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const OD_LBL={ok:"gespeichert",pending:"Änderung offen",sync:"speichert …",auth:"Anmeldung nötig",conflict:"bitte prüfen",offline:"offline",error:"Fehler",off:"aus"};
+let od=odLoad(), odStatus="off", odMsg="", odTimer=0, odBusy=false, odAgain=false, odFolderOk=false, odConflict=null, odLastCheck=0;
+function odLoad(){const d={clientId:"",folder:"EÜR Wallbox"};try{return Object.assign(d,JSON.parse(localStorage.getItem(OD_KEY)||"{}"));}catch(e){return d;}}
+function odSave(){try{localStorage.setItem(OD_KEY,JSON.stringify(od));}catch(e){}}
+function cloudOn(){return !!(od.connected&&od.clientId);}
+function odRedirect(){return location.origin+location.pathname.replace(/index\.html?$/i,"");}
+function odSecure(){return location.protocol==="https:"||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);}
+function odB64(buf){let s="";new Uint8Array(buf).forEach(b=>s+=String.fromCharCode(b));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+function odRand(n){const a=new Uint8Array(n);crypto.getRandomValues(a);return odB64(a);}
+function odClaims(t){try{let p=t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");p+="=".repeat((4-p.length%4)%4);
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(p),c=>c.charCodeAt(0))));}catch(e){return {};}}
+function odTime(t){return t?new Date(t).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"–";}
+function odFolderClean(v){return String(v||"").split("/").map(s=>s.trim()).filter(Boolean).join("/");}
+function odSet(s,msg){
+  odStatus=s; if(msg!==undefined) odMsg=msg;
+  const b=document.getElementById("btnBackup");
+  if(b){b.dataset.cs=cloudOn()?s:"off"; if(cloudOn()) b.dataset.due="0";
+    b.title=cloudOn()?"OneDrive: "+(OD_LBL[s]||s):"OneDrive & Sicherung";}
+  if(state) updateBackupState();
+  renderOdBox();
+}
+function odHint(code,msg){
+  const s=String(code||"")+" "+String(msg||"");
+  if(/AADSTS50011|redirect_uri|redirect uri/i.test(s)) return "\n\nTipp: In Entra unter „Authentication“ muss als Redirect URI (Typ „Single-page application“) genau stehen:\n"+odRedirect();
+  if(/AADSTS9002326|AADSTS9002327|cross-origin/i.test(s)) return "\n\nTipp: Die Redirect URI ist in Entra als „Web“ angelegt. Bitte als „Single-page application“ anlegen.";
+  if(/AADSTS700016|AADSTS700051|AADSTS50020|AADSTS90072|unauthorized_client|unsupported/i.test(s)) return "\n\nTipp: Client-ID prüfen und bei „Supported account types“ persönliche Microsoft-Konten erlauben.";
+  if(/AADSTS65001|consent/i.test(s)) return "\n\nTipp: Bitte bei der Anmeldung den Zugriff auf deine Dateien erlauben.";
+  return "";
+}
+/* ---------- Anmeldung ---------- */
+async function odLogin(o){
+  o=o||{};
+  if(!odSecure()){alert("Die OneDrive-Verbindung funktioniert nur in der Online-App (https://…github.io/…), nicht in einer lokal geöffneten Datei.");return;}
+  if(!OD_GUID.test(od.clientId||"")){toast("Bitte eine gültige Client-ID eintragen");return;}
+  const verifier=odRand(48), st=odRand(16);
+  const challenge=odB64(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)));
+  localStorage.setItem(OD_KEY+"-pkce",JSON.stringify({verifier,state:st,silent:!!o.silent,first:!!o.first,t:Date.now()}));
+  saveNow();
+  const q=new URLSearchParams({client_id:od.clientId,response_type:"code",redirect_uri:odRedirect(),response_mode:"query",
+    scope:OD_SCOPE,state:st,code_challenge:challenge,code_challenge_method:"S256"});
+  if(o.silent){q.set("prompt","none");if(od.user)q.set("login_hint",od.user);}
+  else if(o.first) q.set("prompt","select_account");
+  else if(od.user) q.set("login_hint",od.user);
+  location.assign(OD_AUTH+"/authorize?"+q.toString());
+}
+async function odToken(params){
+  const body=new URLSearchParams(Object.assign({client_id:od.clientId,scope:OD_SCOPE},params));
+  let r;
+  try{r=await fetch(OD_AUTH+"/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body,cache:"no-store"});}
+  catch(e){throw Object.assign(new Error("Keine Internetverbindung"),{offline:true});}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.access_token){
+    const msg=j.error_description?String(j.error_description).split(/\r?\n/)[0]:(j.error||("HTTP "+r.status));
+    throw Object.assign(new Error(msg),{code:j.error||"",auth:/invalid_grant|interaction_required|login_required/.test(j.error||"")});
+  }
+  od.at=j.access_token; od.atExp=Date.now()+(Number(j.expires_in)||3600)*1000;
+  if(j.refresh_token){od.rt=j.refresh_token; if(params.grant_type==="authorization_code") od.rtExp=Date.now()+OD_RT_LIFE;}
+  if(j.id_token){const c=odClaims(j.id_token); if(c.preferred_username||c.email) od.user=c.preferred_username||c.email; if(c.name) od.name=c.name;}
+  odSave(); return od.at;
+}
+async function odAccess(force){
+  if(!force&&od.at&&od.atExp>Date.now()+60e3) return od.at;
+  if(!od.rt) throw Object.assign(new Error("Anmeldung nötig"),{auth:true});
+  try{return await odToken({grant_type:"refresh_token",refresh_token:od.rt});}
+  catch(e){if(e.auth){od.rt="";od.at="";od.atExp=0;odSave();}throw e;}
+}
+/* Rückkehr von der Microsoft-Anmeldung (…/?code=…&state=…) */
+async function odHandleRedirect(){
+  const u=new URL(location.href), p=u.searchParams;
+  if(!p.has("state")||(!p.has("code")&&!p.has("error"))) return false;
+  let pk={}; try{pk=JSON.parse(localStorage.getItem(OD_KEY+"-pkce")||"{}");}catch(e){}
+  if(!pk.state||p.get("state")!==pk.state) return false;
+  localStorage.removeItem(OD_KEY+"-pkce");
+  history.replaceState(null,"",odRedirect());
+  if(p.has("error")){
+    const err=p.get("error"), desc=p.get("error_description")||"";
+    if(pk.silent&&/login_required|interaction_required|consent_required|account_selection_required/.test(err)){odSet("auth");return true;}
+    odSet(cloudOn()?"error":"off","Anmeldung fehlgeschlagen: "+err);
+    if(err!=="access_denied") alert("OneDrive-Anmeldung fehlgeschlagen.\n\n"+err+(desc?"\n"+desc.split(/\r?\n/)[0]:"")+odHint(err,desc));
+    else toast("Anmeldung abgebrochen");
+    return true;
+  }
+  try{
+    await odToken({grant_type:"authorization_code",code:p.get("code"),redirect_uri:odRedirect(),code_verifier:pk.verifier});
+    od.connected=true; odSave();
+    if(pk.first){toast("Mit OneDrive verbunden");await odAfterConnect();}
+    else await odCheckRemote(true);
+  }catch(e){
+    if(pk.first){od.connected=false;odSave();odSet("off","Verbindung fehlgeschlagen: "+e.message);}
+    else odFail(e);
+    alert("Verbindung zu OneDrive fehlgeschlagen:\n"+e.message+odHint(e.code,e.message));
+  }
+  return true;
+}
+/* ---------- Microsoft Graph ---------- */
+async function odFetch(path,opts,retry){
+  const at=await odAccess(!!retry);
+  const o=Object.assign({cache:"no-store"},opts||{});
+  o.headers=Object.assign({},(opts||{}).headers,{Authorization:"Bearer "+at});
+  let r;
+  try{r=await fetch(path.startsWith("http")?path:OD_GRAPH+path,o);}
+  catch(e){throw Object.assign(new Error("Keine Internetverbindung"),{offline:true});}
+  if(r.status===401&&!retry) return odFetch(path,opts,true);
+  return r;
+}
+async function odErr(r){let j={};try{j=await r.json();}catch(e){}return Object.assign(new Error((j.error&&j.error.message)||("OneDrive-Fehler "+r.status)),{status:r.status});}
+function odSegs(){return odFolderClean(od.folder).split("/").filter(Boolean);}
+function odPath(){return odSegs().concat(OD_FILE).map(encodeURIComponent).join("/");}
+async function odMeta(){
+  const r=await odFetch(`/me/drive/root:/${odPath()}`);
+  if(r.status===404) return null;
+  if(!r.ok) throw await odErr(r);
+  return r.json();
+}
+async function odEnsureFolder(){
+  if(odFolderOk) return;
+  const done=[];
+  for(const seg of odSegs()){
+    const parent=done.length?`/me/drive/root:/${done.map(encodeURIComponent).join("/")}:/children`:"/me/drive/root/children";
+    const r=await odFetch(parent,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({name:seg,folder:{},"@microsoft.graph.conflictBehavior":"fail"})});
+    if(!r.ok&&r.status!==409) throw await odErr(r);
+    done.push(seg);
+  }
+  odFolderOk=true;
+}
+async function odDownload(m){
+  const url=m&&m["@microsoft.graph.downloadUrl"];
+  let r;
+  if(url){try{r=await fetch(url,{cache:"no-store"});}catch(e){throw Object.assign(new Error("Keine Internetverbindung"),{offline:true});}}
+  else r=await odFetch(`/me/drive/root:/${odPath()}:/content`);
+  if(!r.ok) throw await odErr(r);
+  const s=JSON.parse(String(await r.text()).replace(/^\uFEFF/,"").trim());
+  if(!s||typeof s.years!=="object") throw new Error("Die Datei in OneDrive ist keine gültige Sicherung.");
+  return s;
+}
+function odSame(s){try{const n=normalize({version:1,years:JSON.parse(JSON.stringify(s.years||{})),labels:s.labels||{},active:{},meta:{}});return dataOf(n)===dataOf(state);}catch(e){return false;}}
+/* ---------- Speichern / Laden ---------- */
+function cloudOnChange(){
+  if(!cloudOn()) return;
+  od.dirty=true; odSave();
+  if(odStatus==="conflict"||odStatus==="auth"){odSet(odStatus);return;}
+  odSet("pending"); odSchedule();
+}
+function odSchedule(ms){clearTimeout(odTimer);odTimer=setTimeout(()=>odUpload(false),ms==null?3000:ms);}
+async function odUpload(force){
+  if(!cloudOn()) return;
+  if(odBusy){odAgain=true;return;}
+  if(!force&&(odStatus==="conflict"||odStatus==="auth")) return;
+  odBusy=true; clearTimeout(odTimer); odSet("sync");
+  try{
+    await odEnsureFolder();
+    if(!force){const m=await odMeta(); if(m&&m.eTag!==od.etag) return await odRaiseConflict(m);}
+    const snap=dataOf(state);
+    const r=await odFetch(`/me/drive/root:/${odPath()}:/content`,{method:"PUT",headers:{"Content-Type":"application/json"},body:backupJson()});
+    if(!r.ok) throw await odErr(r);
+    const j=await r.json();
+    od.etag=j.eTag; od.lastSync=Date.now(); od.dirty=dataOf(state)!==snap; odSave();
+    state.meta.backupAt=Date.now(); state.meta.backupOf=state.meta.updatedAt||0; persistLocal();
+    odConflict=null; odSet(od.dirty?"pending":"ok","");
+    if(od.dirty) odSchedule();
+  }catch(e){odFail(e);}
+  finally{odBusy=false; if(odAgain){odAgain=false; if(od.dirty&&odStatus!=="conflict"&&odStatus!=="auth") odSchedule(500);}}
+}
+async function odPull(m){
+  m=m||await odMeta();
+  if(!m){toast("In OneDrive ist noch keine Datei vorhanden");odSet(od.dirty?"pending":"ok");return false;}
+  const s=await odDownload(m);
+  const keep={active:state.active,ui:state.ui,meta:state.meta||{}};
+  state=normalize({version:1,years:s.years,labels:s.labels||{},active:keep.active,ui:keep.ui,meta:keep.meta});
+  lastDataStr=dataOf(state);
+  const now=Date.now(); state.meta.updatedAt=now; state.meta.backupAt=now; state.meta.backupOf=now;
+  od.etag=m.eTag; od.dirty=false; od.lastSync=now; odSave(); persistLocal();
+  odConflict=null; odSet("ok",""); render();
+  return true;
+}
+async function odRaiseConflict(m,initial){
+  try{const s=await odDownload(m); if(odSame(s)){od.etag=m.eTag;od.dirty=false;od.lastSync=Date.now();odSave();odConflict=null;odSet("ok","");return;}}catch(e){}
+  odConflict={meta:m,initial:!!initial};
+  odSet("conflict");
+  toast("OneDrive: zwei unterschiedliche Stände – bitte auswählen");
+  openBackupDlg();
+}
+function odFail(e){
+  if(e&&e.auth){odSet("auth");toast("OneDrive: Anmeldung nötig – Wolke antippen");return;}
+  if(e&&e.offline){odSet("offline");odSchedule(30e3);return;}
+  odSet("error",(e&&e.message)||String(e)); odSchedule(60e3);
+}
+/* Erstes Verbinden oder Ordner geändert */
+async function odAfterConnect(){
+  odFolderOk=false; od.etag=null; odSave(); odSet("sync");
+  try{
+    const m=await odMeta();
+    if(!m){await odUpload(true); if(odStatus==="ok") toast("Erste Sicherung in OneDrive gespeichert"); return;}
+    if(!hasRealData(state)){await odPull(m); toast("Daten aus OneDrive geladen"); return;}
+    await odRaiseConflict(m,true);
+  }catch(e){odFail(e);}
+}
+/* Beim Start / Zurückkehren: neueren Stand eines anderen Geräts holen, offene Änderungen hochladen */
+async function odCheckRemote(force){
+  if(!cloudOn()||odBusy) return;
+  if(!force&&Date.now()-odLastCheck<30e3){if(od.dirty&&odStatus!=="conflict")odSchedule(500);return;}
+  odLastCheck=Date.now();
+  if(odStatus!=="conflict") odSet("sync");
+  try{
+    const m=await odMeta();
+    if(!m){ if(hasRealData(state)) return await odUpload(true); odSet("ok",""); return; }
+    if(m.eTag===od.etag){ if(od.dirty) return await odUpload(false); odSet("ok",""); return; }
+    if(!od.dirty){ await odPull(m); toast("Neuerer Stand aus OneDrive geladen"); return; }
+    await odRaiseConflict(m);
+  }catch(e){odFail(e);}
+}
+function odRtExpired(){return !od.rt||!od.rtExp||Date.now()>od.rtExp;}
+function odMaySilent(){
+  const last=Number(localStorage.getItem(OD_KEY+"-silent")||0);
+  if(Date.now()-last<10*60e3) return false;
+  const ae=document.activeElement; if(ae&&ae.matches&&ae.matches("input,textarea,select")) return false;
+  if(document.querySelector("dialog[open]")) return false;
+  localStorage.setItem(OD_KEY+"-silent",String(Date.now())); return true;
+}
+async function odResume(force){
+  if(!cloudOn()||odStatus==="conflict") return;
+  if(odRtExpired()&&!(od.at&&od.atExp>Date.now()+60e3)){
+    if(odMaySilent()){odSet("sync","");return odLogin({silent:true});}
+    odSet("auth"); return;
+  }
+  return odCheckRemote(force);
+}
+async function cloudInit(){
+  if(cloudOn()) odSet(od.dirty?"pending":"ok",""); else odSet("off");
+  const handled=await odHandleRedirect();
+  if(!handled) await odResume(true);
+}
+/* ---------- Dialog-Bereich ---------- */
+function renderOdBox(){
+  const box=document.getElementById("odBox"); if(!box) return;
+  const ae=document.activeElement; if(ae&&box.contains(ae)&&ae.tagName==="INPUT") return;
+  const st=cloudOn()?odStatus:"off";
+  if(!cloudOn()){
+    box.innerHTML=`<div class="odcard"><div class="odhead"><b>☁ Automatisch in OneDrive speichern</b><span class="odpill off">aus</span></div>
+      <div class="small muted">Einmal verbinden – danach speichert die App jede Änderung selbst in deinem OneDrive und überschreibt dort immer dieselbe Datei <b>${OD_FILE}</b>.</div>
+      ${odSecure()?"":`<div class="odmsg warn">Funktioniert nur in der Online-App (https://…github.io/…), nicht in einer lokal geöffneten Datei.</div>`}
+      <label class="dl" style="margin-top:10px">Client-ID (Entra › App registrations › Overview)<input id="odCid" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" value="${esc(od.clientId||"")}"></label>
+      <label class="dl">Ordner in OneDrive<input id="odFolder" type="text" autocomplete="off" value="${esc(od.folder||"EÜR Wallbox")}"></label>
+      <div class="tiny muted">In Entra muss als Redirect URI (Typ <b>Single-page application</b>) genau stehen:<code class="uri">${esc(odRedirect())}</code></div>
+      ${odMsg?`<div class="odmsg err">${esc(odMsg)}</div>`:""}
+      <div class="odrow"><button type="button" class="btn primary" data-od="connect" ${odSecure()?"":"disabled"}>Mit OneDrive verbinden</button></div></div>`;
+  }else{
+    let extra="";
+    if(st==="auth") extra=`<div class="odmsg warn">Die Anmeldung ist abgelaufen – Microsoft verlangt das bei Web-Apps etwa alle 24 Stunden. Deine Eingaben sind auf diesem Gerät gespeichert und werden nach der Anmeldung hochgeladen.</div>
+      <div class="odrow"><button type="button" class="btn primary" data-od="relogin">Neu anmelden</button></div>`;
+    else if(st==="conflict"&&odConflict) extra=`<div class="odmsg warn"><b>${odConflict.initial?"In diesem Ordner liegt schon eine Datei.":"Die Datei wurde auf einem anderen Gerät geändert."}</b><br>
+      OneDrive-Stand: ${odTime(odConflict.meta.lastModifiedDateTime)}<br>Dieses Gerät: ${odTime(state.meta.updatedAt)}<br>Welcher Stand soll gelten?</div>
+      <div class="odrow"><button type="button" class="btn" data-od="takeRemote">OneDrive-Stand laden</button><button type="button" class="btn primary" data-od="keepLocal">Meinen Stand hochladen</button></div>`;
+    else if(st==="offline") extra=`<div class="odmsg warn">Keine Internetverbindung – wird automatisch nachgeholt.</div>`;
+    else if(st==="error") extra=`<div class="odmsg err">${esc(odMsg||"Unbekannter Fehler")} – neuer Versuch folgt automatisch.</div>`;
+    const busy=st==="sync"?"disabled":"";
+    box.innerHTML=`<div class="odcard"><div class="odhead"><b>☁ OneDrive</b><span class="odpill ${st}">${OD_LBL[st]||st}</span></div>
+      <div class="small">Verbunden${od.name||od.user?` als <b>${esc(od.name||od.user)}</b>`:""}${od.name&&od.user?`<br><span class="muted">${esc(od.user)}</span>`:""}
+      <br>Datei: <b>${esc(od.folder)}/${OD_FILE}</b><br>Zuletzt gespeichert: <b>${odTime(od.lastSync)}</b></div>
+      ${extra}
+      ${st!=="conflict"&&st!=="auth"?`<div class="odrow"><button type="button" class="btn" data-od="now" ${busy}>Jetzt speichern</button><button type="button" class="btn" data-od="pull" ${busy}>Aus OneDrive laden</button></div>`:""}
+      <details class="odset"><summary>Einstellungen</summary>
+        <label class="dl" style="margin-top:8px">Ordner in OneDrive<input id="odFolder2" type="text" autocomplete="off" value="${esc(od.folder)}"></label>
+        <div class="odrow" style="margin-top:0"><button type="button" class="btn sm" data-od="folder">Ordner übernehmen</button><button type="button" class="btn sm danger" data-od="disconnect">Verbindung trennen</button></div></details></div>`;
+  }
+  box.querySelectorAll("[data-od]").forEach(b=>b.addEventListener("click",()=>odAction(b.dataset.od)));
+}
+async function odAction(a){
+  if(a==="connect"){
+    const cid=(document.getElementById("odCid").value||"").trim(), f=odFolderClean(document.getElementById("odFolder").value);
+    if(!OD_GUID.test(cid)){toast("Die Client-ID hat nicht das richtige Format");return;}
+    od.clientId=cid; od.folder=f||"EÜR Wallbox"; odMsg=""; odSave(); return odLogin({first:true});
+  }
+  if(a==="relogin") return odLogin({});
+  if(a==="now"){await odUpload(false); if(odStatus==="ok") toast("In OneDrive gespeichert"); return;}
+  if(a==="pull"){
+    if(!confirm("Daten auf diesem Gerät durch den Stand aus OneDrive ersetzen?")) return;
+    odSet("sync"); try{if(await odPull()) toast("Stand aus OneDrive geladen");}catch(e){odFail(e);} return;
+  }
+  if(a==="takeRemote"){odConflict=null; odSet("sync"); try{await odPull(); toast("Stand aus OneDrive geladen");}catch(e){odFail(e);} return;}
+  if(a==="keepLocal"){odConflict=null; odStatus="pending"; await odUpload(true); if(odStatus==="ok") toast("Dein Stand wurde in OneDrive gespeichert"); return;}
+  if(a==="folder"){
+    const v=odFolderClean(document.getElementById("odFolder2").value);
+    if(!v||v===od.folder){toast("Ordner unverändert");return;}
+    od.folder=v; odSave(); return odAfterConnect();
+  }
+  if(a==="disconnect"){
+    if(!confirm("Verbindung zu OneDrive trennen?\n\nDie Datei in OneDrive bleibt erhalten – es wird nur nicht mehr automatisch gespeichert.")) return;
+    Object.assign(od,{connected:false,at:"",rt:"",atExp:0,rtExp:0,etag:null,dirty:false}); odSave();
+    odConflict=null; clearTimeout(odTimer); odSet("off",""); toast("Verbindung getrennt");
   }
 }
 /* ======================= OBERFLÄCHE ======================= */
@@ -1012,11 +1345,11 @@ function renderChrome(){
   vs.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{state.active.view=b.dataset.v;save();render();window.scrollTo({top:0,behavior:"smooth"});}));
   const m=document.getElementById("menu");
   m.innerHTML=`<button type="button" data-a="excel">${ICON.xls}Export: Excel / PDF</button>
-    <button type="button" data-a="backup">${ICON.save}Sicherung in OneDrive speichern</button>
+    <button type="button" data-a="backup">${ICON.cloud}OneDrive &amp; Sicherung</button>
     <button type="button" data-a="import">${ICON.load}Sicherung aus OneDrive laden</button>
     <button type="button" data-a="print">${ICON.print}PDF für das Finanzamt</button><hr>
     <button type="button" data-a="del" style="color:var(--neg)">${ICON.trash}Jahr ${yk||""} löschen</button>
-    <div class="info">Daten werden automatisch auf diesem Gerät gespeichert. Für Handywechsel: Sicherung in OneDrive speichern und auf dem neuen Gerät laden.</div>`;
+    <div class="info">${cloudOn()?"Mit OneDrive verbunden – Änderungen werden automatisch gespeichert.":"Daten werden auf diesem Gerät gespeichert. Tipp: Unter „OneDrive &amp; Sicherung“ die automatische Speicherung einrichten."}</div>`;
   m.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>{m.classList.remove("open");menuAction(b.dataset.a);}));
 }
 function menuAction(a){
@@ -1092,7 +1425,7 @@ function renderOverview(view,yk){
   const y=state.years[yk], R=calcRechnung(y), F=calcFinanzamt(state,yk), T=R.T;
   const filled=R.kwh.filter(v=>v>0).length;
   const welcome=!hasRealData(state)?`<div class="card" style="margin-bottom:14px"><h2>👋 Willkommen</h2><div class="muted" style="font-size:13px">Noch keine Daten vorhanden. Lade deine Sicherung (.txt oder .json) aus OneDrive oder aus der bisherigen Version.</div>
-    <div class="welcome"><button type="button" class="btn primary" id="wImport">Sicherung aus OneDrive laden</button></div></div>`
+    <div class="welcome"><button type="button" class="btn primary" id="wImport">Sicherung aus OneDrive laden</button><button type="button" class="btn" id="wCloud">☁ OneDrive verbinden</button></div></div>`
    :backupDue()?`<div class="card due" style="margin-bottom:14px"><h2>☁ Sicherung empfohlen</h2><div class="muted" style="font-size:13px">${state.meta.backupAt?"Letzte Sicherung am "+fmtDate(state.meta.backupAt)+" – seitdem wurden Daten geändert.":"Es wurde noch keine Sicherung erstellt."} Speichere eine Sicherung in OneDrive, damit beim Handywechsel nichts verloren geht.</div>
     <div class="welcome"><button type="button" class="btn primary" id="wBackup">Jetzt in OneDrive sichern</button></div></div>`:"";
   view.innerHTML=welcome+`
@@ -1131,6 +1464,7 @@ function renderOverview(view,yk){
   ${y.note?`<div class="card" style="margin-top:14px"><h2>Notizen</h2><div style="white-space:pre-wrap" class="muted">${esc(y.note)}</div></div>`:""}`;
   const wb=document.getElementById("wBackup"); if(wb) wb.addEventListener("click",openBackupDlg);
   const wi=document.getElementById("wImport"); if(wi) wi.addEventListener("click",()=>document.getElementById("fileImport").click());
+  const wc=document.getElementById("wCloud"); if(wc) wc.addEventListener("click",openBackupDlg);
 }
 /* ---------- Erfassung (handyfreundlich, Monat für Monat) ---------- */
 function monthHasData(y,m){return INPUT_KEYS.some(k=>k!=="miete"&&String(y.rows[k][m]).trim()!=="")||(y.custom||[]).some(c=>String(c.vals[m]).trim()!=="");}
@@ -1589,6 +1923,14 @@ document.getElementById("btnBackup").addEventListener("click",openBackupDlg);
 if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 window.addEventListener("resize",fitSoon);
 render(); save();
+cloudInit();
+document.addEventListener("visibilitychange",()=>{
+  if(!cloudOn()) return;
+  if(document.visibilityState==="hidden"){saveNow(); if(od.dirty&&!["conflict","auth","sync"].includes(odStatus)) odUpload(false);}
+  else odResume(false);
+});
+window.addEventListener("online",()=>{if(cloudOn()&&(od.dirty||odStatus==="offline"||odStatus==="error"))odResume(true);});
+window.addEventListener("pagehide",()=>saveNow());
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(()=>{});
 if(!storageOK) setSaveState("⚠ Browser-Speicher nicht verfügbar – bitte „Sicherung speichern“ nutzen");
 </script>
