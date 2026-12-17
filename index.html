@@ -201,6 +201,58 @@ svg text{font-family:inherit}
 .chart{width:100%;height:auto;display:block}
 .fadein{animation:fi .35s ease}
 @keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* Bearbeiten-Modus & eigene Zeilen */
+.editbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.btn.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0b1020;border-color:transparent}
+.lbledit{display:flex;gap:4px;align-items:center}
+.lbledit input{flex:1;min-width:0;text-transform:none;letter-spacing:0}
+.lbledit select{font-size:11px;padding:3px;border-radius:7px;border:1px solid var(--border);background:var(--card2);color:var(--text);max-width:92px}
+.mini{border:0;background:transparent;cursor:pointer;color:var(--muted);padding:2px 5px;border-radius:6px;font-size:14px;flex:none}
+.mini:hover,.mini:focus-visible{color:var(--text);background:var(--card2)}
+.mini.del{color:var(--neg)}
+.kindtag{font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;margin-left:6px;vertical-align:1px;white-space:nowrap}
+.kindtag.in{background:rgba(52,211,153,.18);color:var(--pos)}
+.kindtag.out{background:rgba(248,113,113,.18);color:var(--neg)}
+.kindtag.info{background:var(--card2);color:var(--muted)}
+.segsel{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.segsel label{cursor:pointer;position:relative}
+dialog .segsel input{position:absolute;opacity:0;width:1px;height:1px;margin:0;padding:0}
+.segsel span{display:inline-block;padding:7px 12px;border-radius:999px;border:1px solid var(--border);background:var(--card);font-weight:600;font-size:13px}
+.segsel input:checked+span{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0b1020;border-color:transparent}
+.segsel input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.optbox{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:12.5px;line-height:1.45;background:var(--card)}
+.chkrow{display:flex;gap:10px;align-items:flex-start;font-size:13px;margin:8px 0 12px;cursor:pointer}
+dialog .chkrow input{width:20px;height:20px;margin:0;padding:0;flex:none;accent-color:var(--acc)}
+/* Animationen */
+.field{position:relative}
+.floatfx{position:absolute;right:10px;top:-6px;font-weight:800;font-size:15px;pointer-events:none;animation:floatUp 1.2s ease-out forwards;z-index:3;white-space:nowrap;text-shadow:0 2px 10px rgba(0,0,0,.25)}
+.floatfx.in{color:var(--pos)} .floatfx.out{color:var(--neg)} .floatfx.neu{color:var(--acc)}
+@keyframes floatUp{0%{opacity:0;transform:translateY(10px) scale(.9)}15%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(-36px) scale(1)}}
+.inwrap.pulse-in{animation:pulseIn .75s ease}
+.inwrap.pulse-out{animation:pulseOut .75s ease}
+@keyframes pulseIn{0%{box-shadow:0 0 0 0 rgba(52,211,153,.6)}100%{box-shadow:0 0 0 14px rgba(52,211,153,0)}}
+@keyframes pulseOut{0%{box-shadow:0 0 0 0 rgba(248,113,113,.6)}100%{box-shadow:0 0 0 14px rgba(248,113,113,0)}}
+.res b{display:inline-block;transform-origin:right center}
+.res.flash b{animation:flash .9s ease}
+@keyframes flash{0%{transform:scale(1)}30%{transform:scale(1.07);text-shadow:0 0 14px currentColor}100%{transform:scale(1)}}
+td.cell-in.fl-in{animation:cellIn .95s ease}
+td.cell-in.fl-out{animation:cellOut .95s ease}
+td.cell-in.fl-neu{animation:cellNeu .95s ease}
+@keyframes cellIn{from{background:rgba(52,211,153,.55)}}
+@keyframes cellOut{from{background:rgba(248,113,113,.55)}}
+@keyframes cellNeu{from{background:rgba(34,211,238,.45)}}
+.chart rect.bar{transform-box:fill-box;transform-origin:50% 100%}
+.chart rect.bar.dn{transform-origin:50% 0}
+.fadein:not(.settled) .chart rect.bar{animation:barUp .75s cubic-bezier(.2,.8,.2,1) both}
+@keyframes barUp{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.fadein:not(.settled) .chart .ln{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s .15s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.chart rect.hb{transform-box:fill-box;transform-origin:0 50%}
+.fadein:not(.settled) .chart rect.hb{animation:barX .75s cubic-bezier(.2,.8,.2,1) both}
+@keyframes barX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* PDF-Bericht (nur beim Drucken sichtbar) */
+#printReport{display:none}
 @media (max-width:860px){
   .app{padding:0 12px calc(92px + env(safe-area-inset-bottom))}
   .views{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));margin:0;width:auto;z-index:30;justify-content:space-around;
@@ -226,11 +278,32 @@ svg text{font-family:inherit}
   .brand .sub{display:none}
 }
 @media (max-width:380px){.fields{grid-template-columns:1fr}}
+@page{size:A4 landscape;margin:11mm 10mm}
 @media print{
-  :root{--bg:#fff;--card:#fff;--card2:#fff;--text:#000;--muted:#444;--border:#ccc;--grid:#ddd;--in:#fff8e1}
-  body{background:#fff}.top .icon-btn,.views,.years .add,details.params,.noprint{display:none!important}
-  .top{position:static}.tablewrap{overflow:visible}table.sheet{min-width:0;font-size:8.5px}table.sheet .lbl{min-width:130px}
-  .card{box-shadow:none;break-inside:avoid}
+  html,body{background:#fff!important;color:#000!important}
+  body.report .app,body.report dialog,body.report .toast{display:none!important}
+  body.report #printReport{display:block}
+  #printReport{font-family:Calibri,"Segoe UI",Arial,sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printReport .pg{break-after:page;page-break-after:always}
+  #printReport .pg:last-child{break-after:auto;page-break-after:auto}
+  #printReport h1{font-size:15pt;margin:0 0 1.5mm}
+  #printReport h2{font-size:11pt;margin:5mm 0 2mm}
+  #printReport .meta{font-size:8.5pt;color:#444;margin-bottom:3.5mm}
+  #printReport table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+  #printReport table.rt{width:100%;table-layout:fixed}
+  #printReport col.cl{width:52mm} #printReport col.ct{width:21mm}
+  #printReport th,#printReport td{border:.3pt solid #9aa3b0;padding:1.1mm 1.1mm;text-align:right;font-size:7.4pt;vertical-align:top}
+  #printReport th{background:#e6ecf5;text-align:center;font-weight:700}
+  #printReport thead{display:table-header-group}
+  #printReport tr{break-inside:avoid;page-break-inside:avoid}
+  #printReport td.l,#printReport th.l{text-align:left;white-space:normal;overflow-wrap:break-word;word-break:normal;hyphens:auto;font-weight:600}
+  #printReport td.t,#printReport th.t{font-weight:700;background:#f2f4f7}
+  #printReport tr.b td{font-weight:700;background:#eaf6ee}
+  #printReport tr.s td{background:#dbe5f1;font-weight:700;text-align:left;font-size:7.8pt}
+  #printReport table.sum{width:60%}
+  #printReport table.sum td{font-size:9pt;padding:1.3mm 2mm}
+  #printReport table.sum td.l{width:auto}
+  #printReport .foot{margin-top:3.5mm;font-size:7.8pt;color:#444;line-height:1.4}
 }
 </style>
 </head>
@@ -265,6 +338,7 @@ svg text{font-family:inherit}
 </dialog>
 <dialog id="dlgExport"></dialog>
 <dialog id="dlgBackup"></dialog>
+<dialog id="dlgRow"></dialog>
 <input type="file" id="fileImport" accept=".json,.txt,application/json,text/plain,application/octet-stream" hidden>
 <div class="toast" id="msg" role="status" aria-live="polite"></div>
 <script>
@@ -314,9 +388,9 @@ function defaultParams(){
     fremdLabel:"EnBW Nutzung an Wallbox OHS 3",sonstigeLabel:"Sonstige Kosten (z. B. PV-Anlage)"};
 }
 function newYear(prev){
-  const y={params:defaultParams(),rows:{},fa:[{name:"Sonstige Betriebsausgaben",vals:blank12()}],note:""};
+  const y={params:defaultParams(),rows:{},fa:[{name:"Sonstige Betriebsausgaben",vals:blank12()}],custom:[],note:""};
   INPUT_KEYS.forEach(k=>y.rows[k]=blank12());
-  if(prev) y.params=Object.assign(defaultParams(),JSON.parse(JSON.stringify(prev.params)));
+  if(prev){y.params=Object.assign(defaultParams(),JSON.parse(JSON.stringify(prev.params)));y.custom=(prev.custom||[]).map(c=>({name:c.name,kind:c.kind,vals:blank12()}));}
   return y;
 }
 /* ======================= BERECHNUNG (analog Excel-Formeln) ======================= */
@@ -324,7 +398,10 @@ function priceFor(p,m){return m<p.switchMonth?Number(p.priceA)||0:Number(p.price
 function calcRechnung(y){
   const p=y.params, R={};
   INPUT_KEYS.forEach(k=>R[k]=y.rows[k].map(val));
-  const M=[...Array(12).keys()];
+  const M=[...Array(12).keys()], CU=y.custom||[];
+  R.cust=CU.map(c=>c.vals.map(val));
+  R.custIn=M.map(m=>sum(CU.map((c,i)=>c.kind==="in"?R.cust[i][m]:0)));
+  R.custOut=M.map(m=>sum(CU.map((c,i)=>c.kind==="out"?R.cust[i][m]:0)));
   R.kwh=M.map(m=>R.pub[m]+R.priv[m]);
   R.eigen=M.map(m=>div(R.pv[m]*100,R.kwh[m]));
   R.kosten=M.map(m=>R.kwh[m]*priceFor(p,m));
@@ -334,7 +411,7 @@ function calcRechnung(y){
   const fremd=p.showFremd?R.fremd:M.map(()=>0);
   R.auswCalc=M.map(m=>String(y.rows.komplett[m]).trim()!==""?R.komplett[m]-R.fremd[m]:R.auswaerts[m]);
   const ausw=p.showAuswaerts?R.auswCalc:M.map(()=>0);
-  R.guv=M.map(m=>R.cocharge[m]+R.ersparnis[m]-R.kosten[m]-fremd[m]-son[m]+(p.includeSale?R.erloes[m]:0));
+  R.guv=M.map(m=>R.cocharge[m]+R.ersparnis[m]-R.kosten[m]-fremd[m]-son[m]+(p.includeSale?R.erloes[m]:0)+R.custIn[m]-R.custOut[m]);
   R.guvKum=cum(R.guv);
   R.guvLade=M.map(m=>div(R.guv[m],R.sessions[m]));
   R.gesamt=M.map(m=>R.guv[m]-ausw[m]);
@@ -352,6 +429,7 @@ function calcRechnung(y){
   T.per100=div(T.gesamt*100,T.km);
   ["guvKum","gesamtKum","guvThgKum","guvMieteKum"].forEach(k=>T[k]=R[k][11]);
   T.erloesAvg=T.erloes/12;
+  T.cust=R.cust.map(sum);
   R.T=T;
   return R;
 }
@@ -386,17 +464,18 @@ function load(){
   }catch(e){storageOK=false;}
   return emptyState();
 }
-function emptyState(){const y=String(new Date().getFullYear());const s={version:1,years:{},active:{tab:y,view:"uebersicht"},meta:{}};s.years[y]=newYear();return s;}
+function emptyState(){const y=String(new Date().getFullYear());const s={version:1,years:{},labels:{},active:{tab:y,view:"uebersicht"},meta:{}};s.years[y]=newYear();return s;}
 function persistLocal(){try{localStorage.setItem(STORE_KEY,JSON.stringify(state));storageOK=true;}catch(e){storageOK=false;}}
 let lastDataStr="";
 function normalize(s){
-  s.version=1; s.active=s.active||{}; s.meta=s.meta||{};
+  s.version=1; s.active=s.active||{}; s.meta=s.meta||{}; s.labels=(s.labels&&typeof s.labels==="object")?s.labels:{};
   Object.keys(s.years).forEach(k=>{
     const y=s.years[k];
     y.params=Object.assign(defaultParams(),y.params||{});
     y.rows=y.rows||{};
     INPUT_KEYS.forEach(r=>{const a=Array.isArray(y.rows[r])?y.rows[r]:[];y.rows[r]=[...Array(12)].map((_,i)=>a[i]==null?"":String(a[i]));});
     y.fa=Array.isArray(y.fa)?y.fa.map(r=>({name:String(r.name||"Betriebsausgabe"),vals:[...Array(12)].map((_,i)=>r.vals&&r.vals[i]!=null?String(r.vals[i]):"")})):[];
+    y.custom=Array.isArray(y.custom)?y.custom.map(r=>({name:String(r.name||"Eigene Zeile"),kind:["in","out","info"].includes(r.kind)?r.kind:"info",vals:[...Array(12)].map((_,i)=>r.vals&&r.vals[i]!=null?String(r.vals[i]):"")})):[];
     y.note=y.note||"";
   });
   const keys=yearKeys(s);
@@ -427,6 +506,208 @@ function toast(t){
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>{m.classList.remove("show");if(m.parentNode!==document.body)document.body.appendChild(m);},2600);
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+/* ======================= BEZEICHNUNGEN, EIGENE ZEILEN, ANIMATIONEN ======================= */
+function L(id,def){const l=state&&state.labels;return (l&&typeof l[id]==="string"&&l[id].trim())?l[id]:def;}
+const KIND_TAG={in:"+ Einnahme",out:"− Kosten",info:"Info"};
+const KIND_SYM={in:"(+)",out:"(−)",info:""};
+function provDef(p){return `Provision externe Dienstleistung ${String(p.provision).replace(".",",")} %`;}
+function thgDef(p){return `Erwartete THG-Prämie (${String(p.thg).replace(".",",")} €/kWh${p.showPriv?" öffentlich":""})`;}
+function reduceMotion(){return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);}
+function kindOfKey(y,key){
+  if(key==="cocharge") return "in";
+  if(/^cu\d+$/.test(key)){const c=(y.custom||[])[Number(key.slice(2))];return c&&c.kind!=="info"?c.kind:"neu";}
+  if(["fremd","sonstige","komplett","miete","sonder","auswaerts"].includes(key)||/^fa\d+$/.test(key)) return "out";
+  return "neu";
+}
+function animateNum(el,from,to,type,suffix){
+  suffix=suffix||"";
+  if(reduceMotion()||!isFinite(from)||!isFinite(to)){el.textContent=fmt(to,type)+suffix;return;}
+  const t0=performance.now(),D=480;
+  const step=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);el.textContent=fmt(from+(to-from)*e,type)+suffix;if(k<1)requestAnimationFrame(step);else fitSoon();};
+  requestAnimationFrame(step);
+}
+function countUp(root){
+  if(reduceMotion()) return;
+  root.querySelectorAll("[data-cv]").forEach(el=>{const to=Number(el.dataset.cv);if(el.dataset.cv===""||!isFinite(to)||Math.abs(to)<0.005)return;animateNum(el,0,to,el.dataset.ct,el.dataset.cs);});
+}
+function floatFx(inp,kind,v,type){
+  if(reduceMotion()) return;
+  const field=inp.closest(".field"), wrap=inp.closest(".inwrap"); if(!field) return;
+  const s=document.createElement("span"); s.className="floatfx "+kind; s.setAttribute("aria-hidden","true");
+  s.textContent=type==="eur"?(kind==="out"?"−":"+")+fmt(Math.abs(v),"eur"):(type==="kwh"?"+"+fmt(v,"kwh")+" kWh":"✓ "+fmt(v,type==="int"?"int":"num"));
+  field.appendChild(s); setTimeout(()=>s.remove(),1250);
+  if(wrap&&kind!=="neu"){wrap.classList.remove("pulse-in","pulse-out");void wrap.offsetWidth;wrap.classList.add("pulse-"+kind);setTimeout(()=>wrap.classList.remove("pulse-"+kind),800);}
+}
+/* Bearbeiten-Modus: Bezeichnungen umbenennen */
+function lblEditor(lid,def){
+  const isP=lid.startsWith("p:"), name=isP?def:L(lid,def), changed=!isP&&name!==def;
+  return `<div class="lbledit"><input class="name" data-lbl="${esc(lid)}" data-def="${esc(def)}" value="${esc(name)}" aria-label="Bezeichnung ändern: ${esc(def)}">${changed?`<button type="button" class="mini" data-lblreset="${esc(lid)}" title="Standard: ${esc(def)}" aria-label="Standard wiederherstellen">↺</button>`:""}</div>`;
+}
+function lblText(lid,def){return lid.startsWith("p:")?def:L(lid,def);}
+function lblCell(lid,def){return ui().editMode?`<td class="lbl">${lblEditor(lid,def)}</td>`:`<td class="lbl">${esc(lblText(lid,def))}</td>`;}
+function editBar(extra){
+  const on=!!ui().editMode;
+  return `<div class="editbar noprint"><button type="button" class="btn sm ${on?"on":""}" id="btnEdit" aria-pressed="${on}">${on?"✓ Fertig":"✎ Bezeichnungen bearbeiten"}</button>${extra||""}${on?`<span class="muted" style="font-size:12px">Namen in der ersten Spalte ändern · ↺ = Standard · gilt für alle Jahre und Exporte</span>`:""}</div>`;
+}
+function wireLabelEdits(view,y){
+  view.querySelectorAll("[data-lbl]").forEach(inp=>{
+    inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();inp.blur();}});
+    inp.addEventListener("change",()=>{
+      const id=inp.dataset.lbl,v=inp.value.trim();
+      if(id.startsWith("p:")){if(v)y.params[id.slice(2)]=v;}
+      else{state.labels=state.labels||{};if(!v||v===inp.dataset.def)delete state.labels[id];else state.labels[id]=v;}
+      save();render();toast("Bezeichnung gespeichert");
+    });
+  });
+  view.querySelectorAll("[data-lblreset]").forEach(b=>b.addEventListener("click",()=>{if(state.labels)delete state.labels[b.dataset.lblreset];save();render();toast("Standard wiederhergestellt");}));
+  const be=view.querySelector("#btnEdit"); if(be) be.addEventListener("click",()=>{ui().editMode=!ui().editMode;save();render();});
+}
+/* Eigene Zeilen */
+function custRow(c,i){
+  const tone=c.kind==="in"?"green":c.kind==="out"?"red":"grey", type=c.kind==="info"?"num":"eur";
+  const lbl=ui().editMode
+    ?`<td class="lbl"><div class="lbledit"><input class="name" data-cu-name="${i}" value="${esc(c.name)}" aria-label="Bezeichnung eigene Zeile"><select data-cu-kind="${i}" aria-label="Art der Zeile">${[["in","+ Einnahme"],["out","− Kosten"],["info","Info"]].map(([v,t])=>`<option value="${v}"${c.kind===v?" selected":""}>${t}</option>`).join("")}</select><button type="button" class="mini del" data-cu-del="${i}" aria-label="Zeile löschen" title="Zeile löschen">✕</button></div></td>`
+    :`<td class="lbl">${esc(c.name)}<span class="kindtag ${c.kind}">${KIND_TAG[c.kind]}</span></td>`;
+  return `<tr style="--tone:${TONE[tone]}">${lbl}`+MONTHS.map((_,m)=>`<td class="cell-in"><input type="text" inputmode="decimal" data-key="cu${i}" data-m="${m}" data-type="${type}" aria-label="${esc(c.name)} ${MONTHS[m]}"></td>`).join("")+`<td class="tot" data-out="cu${i}:T"></td></tr>`;
+}
+function wireCustom(view,yk){
+  const y=state.years[yk];
+  view.querySelectorAll("[data-cu-name]").forEach(el=>{
+    el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();el.blur();}});
+    el.addEventListener("change",()=>{y.custom[Number(el.dataset.cuName)].name=el.value.trim()||"Eigene Zeile";save();render();});
+  });
+  view.querySelectorAll("[data-cu-kind]").forEach(el=>el.addEventListener("change",()=>{y.custom[Number(el.dataset.cuKind)].kind=el.value;save();render();toast("Art geändert – GuV neu berechnet");}));
+  view.querySelectorAll("[data-cu-del]").forEach(el=>el.addEventListener("click",()=>{
+    const i=Number(el.dataset.cuDel), c=y.custom[i];
+    if(confirm(`Zeile „${c.name}“ im Jahr ${yk} löschen?\n\nDie Werte dieser Zeile in ${yk} gehen verloren.`)){y.custom.splice(i,1);save();render();toast("Zeile gelöscht");}
+  }));
+  const ab=view.querySelector("#btnAddRow"); if(ab) ab.addEventListener("click",()=>openRowDialog(yk));
+}
+function openRowDialog(yk){
+  const d=document.getElementById("dlgRow");
+  d.innerHTML=`<form id="formRow"><h3>Eigene Zeile hinzufügen</h3>
+    <label class="dl" style="margin-top:10px">Bezeichnung<input id="rowName" type="text" maxlength="60" autocomplete="off" placeholder="z. B. Wartung Wallbox"></label>
+    <div class="muted" style="font-size:12.5px">Wie soll die Zeile zählen?</div>
+    <div class="segsel"><label><input type="radio" name="rk" value="in"><span>+ Einnahme</span></label><label><input type="radio" name="rk" value="out" checked><span>− Kosten</span></label><label><input type="radio" name="rk" value="info"><span>Nur Info</span></label></div>
+    <div class="muted" style="font-size:12px;margin-bottom:12px">Einnahmen und Kosten verändern die GuV im Reiter „Rechnung“. Für das Finanzamt bitte „+ Betriebsausgabe“ im Reiter „Finanzamt“ nutzen.</div>
+    ${yearKeys().length>1?`<label class="chkrow"><input type="checkbox" id="rowAll" checked><span>In allen Jahren anlegen</span></label>`:""}
+    <div class="dlg-actions"><button class="btn" type="button" id="rowCancel">Abbrechen</button><button class="btn primary" type="submit">Hinzufügen</button></div></form>`;
+  d.querySelector("#rowCancel").addEventListener("click",()=>d.close());
+  d.querySelector("#formRow").addEventListener("submit",e=>{
+    e.preventDefault();
+    const nm=d.querySelector("#rowName"), name=nm.value.trim();
+    if(!name){toast("Bitte eine Bezeichnung eingeben");nm.focus();return;}
+    const kind=(d.querySelector("input[name=rk]:checked")||{}).value||"out";
+    const all=d.querySelector("#rowAll"), targets=all&&all.checked?yearKeys():[yk];
+    targets.forEach(k=>{const yy=state.years[k];yy.custom=yy.custom||[];if(!yy.custom.some(c=>c.name===name))yy.custom.push({name,kind,vals:blank12()});});
+    d.close();save();render();toast(`Zeile „${name}“ hinzugefügt`);
+  });
+  d.showModal(); setTimeout(()=>{const n=d.querySelector("#rowName");if(n)n.focus();},60);
+}
+/* ======================= ZEILEN FÜR EXPORT (Excel & PDF) ======================= */
+function rechRows(k){
+  const y=state.years[k],p=y.params,R=calcRechnung(y),T=R.T,o=[],CU=y.custom||[];
+  const r=(lid,def,key,type,bold)=>o.push({l:L(lid,def),d:R[key],t:T[key],type:type||"eur",bold:!!bold});
+  const sec=(lid,def)=>o.push({sec:L(lid,def)});
+  sec("s_laden","Laden & Stromerzeugung");
+  if(p.showPriv){r("pub","Geladene kWh Wallbox öffentlich OHS3","pub","num");r("priv","Geladene kWh Wallbox privat OHS3","priv","num");r("kwh","Geladene kWh öffentlich/privat","kwh","num");}
+  else r("pubAll","Geladene kWh Wallbox öffentlich/privat OHS3","kwh","num");
+  r("pv","Erzeugung Strom PV (kWh)","pv","num");r("eigen","% Eigenversorgung durch PV-Anlage","eigen","pct");
+  sec("s_guv","Gutschrift / Verlust Wallbox");
+  r("kosten","Kosten kWh","kosten");
+  if(p.showFremd) o.push({l:p.fremdLabel,d:R.fremd,t:T.fremd,type:"eur"});
+  if(p.showSonstige) o.push({l:p.sonstigeLabel,d:R.sonstige,t:T.sonstige,type:"eur"});
+  r("ersparnis","„Ersparnis“ Stromerzeugung","ersparnis");r("cocharge","Gutschrift CoCharge","cocharge");
+  if(p.includeSale) r("erloes","Erlös durch Verkauf kWh (in GuV enthalten)","erloes");
+  CU.forEach((c,i)=>{if(c.kind!=="info")o.push({l:c.name+" "+KIND_SYM[c.kind],d:R.cust[i],t:sum(R.cust[i]),type:"eur"});});
+  r("guv","GuV (Gutschrift/Verlust)","guv","eur",1);r("guvKum","Kumuliert GuV","guvKum");
+  r("sessions","Anzahl Ladevorgänge","sessions","int");r("guvLade","Durchschnittlich GuV pro Ladevorgang","guvLade");
+  if(p.showAuswaerts){r("komplett","Kosten Mercedes Me komplett","komplett");r("auswCalc","Kosten – auswärts geladen (komplett − Nutzung Wallbox)","auswCalc");r("gesamt","Gesamt GuV","gesamt","eur",1);r("gesamtKum","Kumuliert Gesamt GuV","gesamtKum");}
+  if(p.showKm){r("km","Gefahrene km","km","int");r("per100","Kosten/Gutschrift pro 100 km","per100");}
+  sec("s_thg","THG-Prämie & Fahrzeug");
+  r("thg",thgDef(p),"thg");r("guvThg","GuV nach THG-Prämie","guvThg","eur",1);r("guvThgKum","Kumuliert GuV nach THG-Prämie","guvThgKum");
+  r("miete","Miete Mercedes","miete");r("sonder","Sonderzahlung Miete/Reparatur","sonder");
+  r("guvMiete","GuV nach Fahrzeugmiete nach THG","guvMiete","eur",1);r("guvMieteKum","Kumuliert GuV nach Fahrzeugmiete","guvMieteKum");
+  sec("s_einsp","Einspeisung Stadtwerke");
+  r("verkauf","Verkauf kWh an Stadtwerke","verkauf","num");r("erloes2",`Erlös durch Verkauf kWh${p.includeSale?"":" (nicht in GuV)"}`,"erloes");
+  if(CU.some(c=>c.kind==="info")){sec("s_info","Eigene Zeilen (nur Info)");CU.forEach((c,i)=>{if(c.kind==="info")o.push({l:c.name,d:R.cust[i],t:sum(R.cust[i]),type:"num"});});}
+  return o;
+}
+function finRows(k){
+  const y=state.years[k],p=y.params,F=calcFinanzamt(state,k);
+  const o=[{l:L("f_kwh","Geladene kWh Brutto"),d:F.kwh,t:F.T.kwh,type:"num"},
+    {l:L("f_brutto","Gutschrift Brutto"),d:F.brutto,t:F.T.brutto,type:"eur"},
+    {l:L("f_prov",provDef(p)),d:F.provision,t:F.T.provision,type:"eur"},
+    {l:L("f_kosten","Kosten kWh"),d:F.kosten,t:F.T.kosten,type:"eur"},
+    {l:L("f_netto","Gutschrift Netto"),d:F.netto,t:F.T.netto,type:"eur"},
+    {l:L("f_euer1","EÜR 1"),d:F.euer1,t:F.T.euer1,type:"eur",bold:true}];
+  y.fa.forEach((r,i)=>o.push({l:r.name,d:F.exp[i],t:F.T.exp[i],type:"eur"}));
+  o.push({l:L("f_euer2","EÜR 2"),d:F.euer2,t:F.T.euer2,type:"eur",bold:true});
+  return o;
+}
+function priceText(p,withLabels){
+  const f=v=>new Intl.NumberFormat("de-DE",{minimumFractionDigits:4,maximumFractionDigits:4}).format(Number(v)||0)+" €/kWh";
+  const s=Math.max(0,Math.min(11,Number(p.switchMonth)||0));
+  if(withLabels) return `${p.labelA}: ${f(p.priceA)} · ${p.labelB} (ab ${MONTHS[s]}): ${f(p.priceB)}`;
+  if(s===0||Number(p.priceA)===Number(p.priceB)) return `Angesetzter Strompreis: ${f(s===0?p.priceB:p.priceA)}`;
+  const a=s===1?"Januar":"Januar–"+MONTHS[s-1], b=s===11?"Dezember":MONTHS[s]+"–Dezember";
+  return `Angesetzte Strompreise: ${a} ${f(p.priceA)}, ${b} ${f(p.priceB)}`;
+}
+function rowsToSheet(title,rows,extra){
+  const head=[["Beschreibung","hdr"],...MONTHS.map(m=>[m,"hdr"]),["Jahr","hdr"]];
+  const st=t=>({eur:"eur",num:"num",int:"int",pct:"pct"}[t]||"eur");
+  const out=[[[title,"title"]],head];
+  rows.forEach(r=>{
+    if(r.sec){out.push([[r.sec,"sec"],...Array(13).fill(["","sec"])]);return;}
+    const s=st(r.type);
+    out.push([[r.l,"lbl"],...r.d.map(v=>[v,r.bold?s+"B":s]),[r.t,s+"B"]]);
+  });
+  return out.concat(extra||[]);
+}
+/* ======================= PDF-BERICHT (über Drucken → „Als PDF speichern“) ======================= */
+function fmtP(v,t){
+  if(v===null||v===undefined||!isFinite(v)) return "–";
+  if(Math.abs(v)<0.005) v=0;
+  if(t==="int") return fmtNum(0).format(v);
+  if(t==="pct") return fmtNum(1).format(v)+" %";
+  return new Intl.NumberFormat("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2}).format(v);
+}
+function repTable(rows){
+  let h=`<table class="rt"><colgroup><col class="cl">${MONTHS.map(()=>"<col>").join("")}<col class="ct"></colgroup><thead><tr><th class="l">Beschreibung</th>${MONTHS_S.map(m=>`<th>${m}</th>`).join("")}<th class="t">Jahr</th></tr></thead><tbody>`;
+  rows.forEach(r=>{
+    if(r.sec){h+=`<tr class="s"><td colspan="14">${esc(r.sec)}</td></tr>`;return;}
+    h+=`<tr class="${r.bold?"b":""}"><td class="l">${esc(r.l)}</td>${r.d.map(v=>`<td>${fmtP(v,r.type)}</td>`).join("")}<td class="t">${fmtP(r.t,r.type)}</td></tr>`;
+  });
+  return h+"</tbody></table>";
+}
+function repSummary(k){
+  const y=state.years[k],p=y.params,F=calcFinanzamt(state,k),e=v=>fmtP(v,"eur")+" €";
+  const rows=[[L("f_brutto","Gutschrift Brutto"),F.T.brutto],["− "+L("f_prov",provDef(p)),-F.T.provision],["− "+L("f_kosten","Kosten kWh"),-F.T.kosten],["= "+L("f_euer1","EÜR 1"),F.T.euer1,1]];
+  y.fa.forEach((r,i)=>{if(Math.abs(F.T.exp[i])>0.004)rows.push(["− "+r.name,-F.T.exp[i]]);});
+  rows.push(["= "+L("f_euer2","EÜR 2"),F.T.euer2,1]);
+  return `<h2>Jahresübersicht ${k}</h2><table class="sum"><tbody>${rows.map(([l,v,b])=>`<tr class="${b?"b":""}"><td class="l">${esc(l)}</td><td>${e(v)}</td></tr>`).join("")}</tbody></table>`;
+}
+function buildReport(years,mode,opts){
+  const today=fmtDate(Date.now());
+  return years.slice().sort().map(k=>{
+    const y=state.years[k],p=y.params;
+    if(mode==="fa") return `<section class="pg"><h1>Einnahmen-Überschuss-Rechnung ${k}</h1><div class="meta">Wallbox · Beträge in Euro · Stand ${today}</div>${repTable(finRows(k))}${repSummary(k)}<div class="foot">Gutschriften sind im Monat des Zahlungseingangs erfasst.${opts&&opts.prices?"<br>"+esc(priceText(p,false))+".":""}</div></section>`;
+    return `<section class="pg"><h1>EÜR Rechnung ${k} – intern</h1><div class="meta">Beträge in Euro, Mengen in kWh/km/Anzahl · Stand ${today}</div>${repTable(rechRows(k))}<div class="foot">${esc(priceText(p,true))}${y.note?"<br>Notiz: "+esc(y.note):""}</div></section>`+
+      `<section class="pg"><h1>EÜR Finanzamt ${k} – intern</h1><div class="meta">Beträge in Euro · Stand ${today}</div>${repTable(finRows(k))}${repSummary(k)}<div class="foot">${esc(priceText(p,true))}</div></section>`;
+  }).join("");
+}
+function yearRange(years){const s=years.slice().sort();return s.length===1?s[0]:s[0]+"-"+s[s.length-1];}
+function printReport(years,mode,opts){
+  let el=document.getElementById("printReport");
+  if(!el){el=document.createElement("div");el.id="printReport";document.body.appendChild(el);}
+  el.innerHTML=buildReport(years,mode,opts);
+  document.body.classList.add("report");
+  const prevTitle="EÜR Wallbox";
+  document.title=`EUER_Wallbox_${mode==="fa"?"Finanzamt":"intern"}_${yearRange(years)}`;
+  const restore=()=>{document.title=prevTitle;window.removeEventListener("afterprint",restore);};
+  window.addEventListener("afterprint",restore);
+  setTimeout(()=>{try{window.print();}catch(e){alert("Drucken wird hier nicht unterstützt: "+e.message);}},120);
+}
 /* ======================= EXPORT / IMPORT ======================= */
 function download(name,content,mime){
   const blob=content instanceof Blob?content:new Blob([content],{type:mime});
@@ -442,7 +723,7 @@ function importFile(file){
       const info="Sicherung"+(s.savedAt?" vom "+fmtDate(s.savedAt):"")+"\nEnthaltene Jahre: "+Object.keys(s.years).sort().join(", ");
       if(!confirm(info+"\n\nAktuelle Daten auf diesem Gerät durch diese Sicherung ersetzen?"))return;
       const keep={active:state.active,ui:state.ui};
-      state=normalize({version:1,years:s.years,active:keep.active,ui:keep.ui,meta:{}});
+      state=normalize({version:1,years:s.years,labels:s.labels||state.labels||{},active:keep.active,ui:keep.ui,meta:{}});
       lastDataStr=dataOf(state);const now=Date.now();
       state.meta={updatedAt:now,backupAt:s.savedAt?new Date(s.savedAt).getTime():now,backupOf:now};
       persistLocal();updateBackupState();render();toast("Sicherung geladen");}
@@ -451,13 +732,13 @@ function importFile(file){
   r.readAsText(file);
 }
 /* ======================= EXCEL-EXPORT (.xlsx, echtes Office-Format) ======================= */
-const XS={txt:0,lbl:1,hdr:2,eur:3,eurB:4,num:5,numB:6,price:7,title:8,pct:9,pctB:10,int:11,intB:12};
+const XS={txt:0,lbl:1,hdr:2,eur:3,eurB:4,num:5,numB:6,price:7,title:8,pct:9,pctB:10,int:11,intB:12,sec:13};
 function xCol(i){let s="";i++;while(i>0){const r=(i-1)%26;s=String.fromCharCode(65+r)+s;i=Math.floor((i-1)/26);}return s;}
 function xEsc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"");}
 function xSheetXml(rows){
   let x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
     '<sheetViews><sheetView workbookViewId="0"><pane xSplit="1" ySplit="2" topLeftCell="B3" activePane="bottomRight" state="frozen"/></sheetView></sheetViews>'+
-    '<cols><col min="1" max="1" width="50" customWidth="1"/><col min="2" max="14" width="13.5" customWidth="1"/></cols><sheetData>';
+    '<cols><col min="1" max="1" width="60" customWidth="1"/><col min="2" max="14" width="13.5" customWidth="1"/></cols><sheetData>';
   rows.forEach((r,ri)=>{
     x+=`<row r="${ri+1}">`;
     (r||[]).forEach((c,ci)=>{
@@ -478,9 +759,9 @@ const X_STYLES='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleS
  '<fonts count="3"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="14"/><name val="Calibri"/><family val="2"/></font></fonts>'+
  '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9E1F2"/><bgColor indexed="64"/></patternFill></fill></fills>'+
  '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'+
- '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="13">'+
+ '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="14">'+
  '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'+
- '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'+
+ '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>'+
  '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center"/></xf>'+
  '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'+
  '<xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>'+
@@ -492,6 +773,7 @@ const X_STYLES='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleS
  '<xf numFmtId="167" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>'+
  '<xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'+
  '<xf numFmtId="3" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>'+
+ '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>'+
  '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
 /* ZIP (ohne Kompression) */
 const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
@@ -530,64 +812,64 @@ function buildXlsx(sheets){
   sheets.forEach((s,i)=>files.push({name:`xl/worksheets/sheet${i+1}.xml`,data:xSheetXml(s.rows)}));
   return zipFiles(files);
 }
-function excelSheets(years){
-  const head=[["Beschreibung","hdr"],...MONTHS.map(m=>[m,"hdr"]),["Jahr","hdr"]];
-  const line=(label,arr12,total,st)=>{st=st||"eur";return [[label,"lbl"],...arr12.map(v=>[v,st]),[total,st+"B"]];};
+function excelSheets(years,mode,opts){
+  mode=mode==="fa"?"fa":"int"; opts=opts||{};
   const sheets=[];
   years.slice().sort().forEach(k=>{
-    const y=state.years[k],p=y.params,R=calcRechnung(y),F=calcFinanzamt(state,k),T=R.T;
-    const rows=[[[`EÜR Rechnung ${k}`,"title"]],head,
-      ...(p.showPriv?[line("Geladene kWh Wallbox öffentlich OHS3",R.pub,T.pub,"num"),line("Geladene kWh Wallbox privat OHS3",R.priv,T.priv,"num"),
-      line("Geladene kWh öffentlich/privat",R.kwh,T.kwh,"num")]:[line("Geladene kWh Wallbox öffentlich/privat OHS3",R.kwh,T.kwh,"num")]),
-      line("Erzeugung Strom PV (kWh)",R.pv,T.pv,"num"),
-      line("% Eigenversorgung durch PV-Anlage",R.eigen,T.eigen,"pct"),line("Kosten kWh",R.kosten,T.kosten)];
-    if(p.showFremd) rows.push(line(p.fremdLabel,R.fremd,T.fremd));
-    if(p.showSonstige) rows.push(line(p.sonstigeLabel,R.sonstige,T.sonstige));
-    rows.push(line("„Ersparnis“ Stromerzeugung",R.ersparnis,T.ersparnis),line("Gutschrift CoCharge",R.cocharge,T.cocharge));
-    if(p.includeSale) rows.push(line("Erlös durch Verkauf kWh (in GuV)",R.erloes,T.erloes));
-    rows.push(line("GuV",R.guv,T.guv),line("Kumuliert GuV",R.guvKum,T.guvKum),line("Anzahl Ladevorgänge",R.sessions,T.sessions,"int"),
-      line("Durchschnittlich GuV pro Ladevorgang",R.guvLade,T.guvLade));
-    if(p.showAuswaerts) rows.push(line("Kosten Mercedes Me komplett",R.komplett,T.komplett),line("Kosten – auswärts geladen",R.auswCalc,T.auswCalc),line("Gesamt GuV",R.gesamt,T.gesamt),line("Kumuliert Gesamt GuV",R.gesamtKum,T.gesamtKum));
-    if(p.showKm) rows.push(line("Gefahrene km",R.km,T.km,"int"),line("Kosten/Gutschrift pro 100 km",R.per100,T.per100));
-    rows.push(line(`Erwartete THG-Prämie (${String(p.thg).replace(".",",")} €/kWh)`,R.thg,T.thg),line("GuV nach THG-Prämie",R.guvThg,T.guvThg),line("Kumuliert GuV nach THG-Prämie",R.guvThgKum,T.guvThgKum),
-      line("Miete Mercedes",R.miete,T.miete),line("Sonderzahlung Miete/Reparatur",R.sonder,T.sonder),
-      line("GuV nach Fahrzeugmiete nach THG",R.guvMiete,T.guvMiete),line("Kumuliert GuV nach Fahrzeugmiete",R.guvMieteKum,T.guvMieteKum),
-      [],line("Verkauf kWh an Stadtwerke",R.verkauf,T.verkauf,"num"),line("Erlös durch Verkauf kWh",R.erloes,T.erloes),
-      [],[[p.labelA,"lbl"],[Number(p.priceA),"price"]],[[p.labelB+" (ab "+MONTHS[p.switchMonth]+")","lbl"],[Number(p.priceB),"price"]],
-      [["CoCharge Erstattung pro kWh","lbl"],[Number(p.coChargePerKwh),"price"]],[["Verkaufspreis an Stadtwerke","lbl"],[Number(p.sellPrice),"price"]]);
-    if(y.note) rows.push([],[["Notiz: "+y.note,"txt"]]);
-    sheets.push({name:k+" EÜR Rechnung",rows});
-    const fr=[[[`EÜR Finanzamt ${k}`,"title"]],head,line("Geladene kWh Brutto",F.kwh,F.T.kwh,"num"),line("Gutschrift Brutto",F.brutto,F.T.brutto),
-      line(`Provision externe Dienstleistung ${String(p.provision).replace(".",",")} %`,F.provision,F.T.provision),line("Kosten kWh",F.kosten,F.T.kosten),
-      line("Gutschrift Netto",F.netto,F.T.netto),line("EÜR 1",F.euer1,F.T.euer1)];
-    y.fa.forEach((r,i)=>fr.push(line(r.name,F.exp[i],F.T.exp[i])));
-    fr.push(line("EÜR 2",F.euer2,F.T.euer2),[],[[p.labelA,"lbl"],[Number(p.priceA),"price"]],[[p.labelB,"lbl"],[Number(p.priceB),"price"]]);
-    sheets.push({name:k+" EÜR Finanzamt",rows:fr});
+    const y=state.years[k],p=y.params;
+    if(mode==="fa"){
+      const extra=[[],[["Gutschriften sind im Monat des Zahlungseingangs erfasst.","txt"]]];
+      if(opts.prices) extra.push([[priceText(p,false)+".","txt"]]);
+      sheets.push({name:k+" EÜR",rows:rowsToSheet(`Einnahmen-Überschuss-Rechnung ${k}`,finRows(k),extra)});
+      return;
+    }
+    const ex=[[],[[p.labelA,"lbl"],[Number(p.priceA),"price"]],[[p.labelB+" (ab "+MONTHS[p.switchMonth]+")","lbl"],[Number(p.priceB),"price"]],
+      [["CoCharge Erstattung pro kWh","lbl"],[Number(p.coChargePerKwh),"price"]],[["Verkaufspreis an Stadtwerke","lbl"],[Number(p.sellPrice),"price"]]];
+    if(y.note) ex.push([],[["Notiz: "+y.note,"txt"]]);
+    sheets.push({name:k+" EÜR Rechnung",rows:rowsToSheet(`EÜR Rechnung ${k}`,rechRows(k),ex)});
+    sheets.push({name:k+" EÜR Finanzamt",rows:rowsToSheet(`EÜR Finanzamt ${k}`,finRows(k),[[],[[p.labelA,"lbl"],[Number(p.priceA),"price"]],[[p.labelB,"lbl"],[Number(p.priceB),"price"]]])});
   });
   return sheets;
 }
-function excelFileName(years){
-  const s=years.slice().sort();
-  return `EUER_Wallbox_${s.length===1?s[0]:s[0]+"-"+s[s.length-1]}_${stamp()}.xlsx`;
+function excelFileName(years,mode){
+  return `EUER_Wallbox_${mode==="fa"?"Finanzamt":"intern"}_${yearRange(years)}_${stamp()}.xlsx`;
 }
-function openExportDialog(){
+function openExportDialog(preset){
   const d=document.getElementById("dlgExport"), keys=yearKeys(), cur=curYear();
   if(!keys.length){toast("Noch kein Jahr angelegt");return;}
+  if(preset==="fa"||preset==="int") ui().expMode=preset;
+  const mode=ui().expMode==="int"?"int":"fa";
   const canShare=!!(navigator.canShare&&window.File);
-  d.innerHTML=`<form method="dialog" id="formExport"><h3>Excel-Export</h3>
-    <div class="muted" style="font-size:13px">Welche Jahre sollen in die Excel-Datei? Je Jahr entstehen die Blätter „Rechnung“ und „Finanzamt“.</div>
-    <div class="ysel" id="expYears" style="margin:14px 0 8px">${keys.map(k=>`<label class="ychk"><input type="checkbox" value="${k}" ${k===cur?"checked":""}><span>${k}</span></label>`).join("")}</div>
+  d.innerHTML=`<form method="dialog" id="formExport"><h3>Export</h3>
+    <div class="muted" style="font-size:13px">Für wen ist die Datei?</div>
+    <div class="segsel"><label><input type="radio" name="em" value="fa" ${mode==="fa"?"checked":""}><span>🏛 Für das Finanzamt</span></label><label><input type="radio" name="em" value="int" ${mode==="int"?"checked":""}><span>🔒 Komplett (intern)</span></label></div>
+    <div class="optbox" id="expInfo"></div>
+    <div class="muted" style="font-size:13px">Jahre – je Jahr eine eigene Seite bzw. ein eigenes Blatt</div>
+    <div class="ysel" id="expYears" style="margin:8px 0">${keys.map(k=>`<label class="ychk"><input type="checkbox" value="${k}" ${k===cur?"checked":""}><span>${k}</span></label>`).join("")}</div>
     <div style="display:flex;gap:8px;margin-bottom:16px"><button type="button" class="btn sm" id="expAll">Alle</button><button type="button" class="btn sm" id="expCur">Nur ${cur}</button></div>
     <div class="dlg-actions" style="flex-wrap:wrap"><button class="btn" type="button" id="expCancel">Abbrechen</button>
-      ${canShare?`<button class="btn" type="button" id="expShare">Teilen</button>`:""}<button class="btn primary" type="button" id="expGo">Herunterladen</button></div></form>`;
+      ${canShare?`<button class="btn" type="button" id="expShare">Excel teilen</button>`:""}<button class="btn" type="button" id="expGo">Excel</button><button class="btn primary" type="button" id="expPdf">PDF</button></div></form>`;
+  const curMode=()=>((d.querySelector("input[name=em]:checked")||{}).value==="int"?"int":"fa");
+  const info=()=>{
+    const md=curMode(); ui().expMode=md;
+    d.querySelector("#expInfo").innerHTML=md==="fa"
+      ?`<b>Enthält:</b> ${esc(L("f_brutto","Gutschrift Brutto"))}, Provision, Kosten kWh, Betriebsausgaben und ${esc(L("f_euer2","EÜR 2"))} je Monat plus Jahresübersicht.<br><b>Nicht enthalten:</b> Notizen, Strompreis-Bemerkungen (Anbieter), GuV, Miete, THG-Prämie, eigene Zeilen.
+        <label class="chkrow"><input type="checkbox" id="expPrices" ${ui().expPrices!==false?"checked":""}><span>Angesetzte Strompreise nennen (nur €/kWh, ohne Anbieter/Bemerkung)</span></label>`
+      :`<b>Alle Inhalte</b> inkl. Rechnung, Notizen und Strompreis-Bemerkungen – nur für dich, nicht zur Weitergabe.`;
+    const pc=d.querySelector("#expPrices"); if(pc) pc.addEventListener("change",()=>{ui().expPrices=pc.checked;save();});
+  };
+  d.querySelectorAll("input[name=em]").forEach(r=>r.addEventListener("change",()=>{info();save();}));
+  info();
   const sel=()=>[...d.querySelectorAll("#expYears input:checked")].map(i=>i.value);
+  const opts=()=>({prices:ui().expPrices!==false});
   d.querySelector("#expAll").addEventListener("click",()=>d.querySelectorAll("#expYears input").forEach(i=>i.checked=true));
   d.querySelector("#expCur").addEventListener("click",()=>d.querySelectorAll("#expYears input").forEach(i=>i.checked=i.value===cur));
   d.querySelector("#expCancel").addEventListener("click",()=>d.close());
   const run=async share=>{
     const ys=sel(); if(!ys.length){toast("Bitte mindestens ein Jahr auswählen");return;}
-    let blob; try{blob=buildXlsx(excelSheets(ys));}catch(e){alert("Excel-Datei konnte nicht erstellt werden: "+e.message);return;}
-    const name=excelFileName(ys);
+    const md=curMode();
+    let blob; try{blob=buildXlsx(excelSheets(ys,md,opts()));}catch(e){alert("Excel-Datei konnte nicht erstellt werden: "+e.message);return;}
+    const name=excelFileName(ys,md);
     if(share){
       const f=new File([blob],name,{type:blob.type});
       if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});d.close();return;}catch(e){if(e&&e.name==="AbortError")return;}}
@@ -597,17 +879,22 @@ function openExportDialog(){
   };
   d.querySelector("#expGo").addEventListener("click",()=>run(false));
   const sh=d.querySelector("#expShare"); if(sh) sh.addEventListener("click",()=>run(true));
+  d.querySelector("#expPdf").addEventListener("click",()=>{
+    const ys=sel(); if(!ys.length){toast("Bitte mindestens ein Jahr auswählen");return;}
+    const md=curMode(); save(); d.close(); printReport(ys,md,opts());
+    toast("Im Druckfenster „Als PDF speichern“ wählen");
+  });
   d.showModal();
 }
-function dataOf(s){return JSON.stringify({version:1,years:s.years});}
+function dataOf(s){return JSON.stringify({version:1,years:s.years,labels:s.labels||{}});}
 function hasRealData(s){
-  return Object.values(s.years||{}).some(y=>INPUT_KEYS.some(k=>k!=="miete"&&(y.rows[k]||[]).some(v=>String(v).trim()!==""))||(y.fa||[]).some(r=>r.vals.some(v=>String(v).trim()!=="")));
+  return Object.values(s.years||{}).some(y=>INPUT_KEYS.some(k=>k!=="miete"&&(y.rows[k]||[]).some(v=>String(v).trim()!==""))||(y.fa||[]).some(r=>r.vals.some(v=>String(v).trim()!==""))||(y.custom||[]).some(r=>r.vals.some(v=>String(v).trim()!=="")));
 }
 /* ======================= SICHERUNG (OneDrive über Android-Teilen / Speichern-Dialog) ======================= */
 /* Android-Chrome lässt beim Teilen nur bestimmte Dateitypen zu – .json gehört NICHT dazu.
    Deshalb wird zum Teilen eine .txt-Datei (Inhalt identisch, JSON) verwendet. */
 const BK_REMIND_DAYS=7;
-function backupJson(){return JSON.stringify({version:1,app:"EÜR Wallbox",savedAt:new Date().toISOString(),years:state.years},null,1);}
+function backupJson(){return JSON.stringify({version:1,app:"EÜR Wallbox",savedAt:new Date().toISOString(),years:state.years,labels:state.labels||{}},null,1);}
 function backupName(ext){return `EUER_Wallbox_Sicherung_${stamp()}.${ext||"json"}`;}
 function shareFile(json){return new File([json],backupName("txt"),{type:"text/plain"});}
 function changedSinceBackup(){return hasRealData(state)&&(state.meta.updatedAt||0)>(state.meta.backupOf||0);}
@@ -724,10 +1011,10 @@ function renderChrome(){
   vs.innerHTML=VIEWS.map(([k,l,i])=>`<button type="button" class="${state.active.view===k?"active":""}" data-v="${k}" aria-label="${l}">${ICON[i]}<span>${l}</span></button>`).join("");
   vs.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{state.active.view=b.dataset.v;save();render();window.scrollTo({top:0,behavior:"smooth"});}));
   const m=document.getElementById("menu");
-  m.innerHTML=`<button type="button" data-a="excel">${ICON.xls}Excel-Export (Jahre wählen)</button>
+  m.innerHTML=`<button type="button" data-a="excel">${ICON.xls}Export: Excel / PDF</button>
     <button type="button" data-a="backup">${ICON.save}Sicherung in OneDrive speichern</button>
     <button type="button" data-a="import">${ICON.load}Sicherung aus OneDrive laden</button>
-    <button type="button" data-a="print">${ICON.print}Drucken / PDF</button><hr>
+    <button type="button" data-a="print">${ICON.print}PDF für das Finanzamt</button><hr>
     <button type="button" data-a="del" style="color:var(--neg)">${ICON.trash}Jahr ${yk||""} löschen</button>
     <div class="info">Daten werden automatisch auf diesem Gerät gespeichert. Für Handywechsel: Sicherung in OneDrive speichern und auf dem neuen Gerät laden.</div>`;
   m.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>{m.classList.remove("open");menuAction(b.dataset.a);}));
@@ -736,7 +1023,7 @@ function menuAction(a){
   if(a==="excel") openExportDialog();
   else if(a==="backup") openBackupDlg();
   else if(a==="import") document.getElementById("fileImport").click();
-  else if(a==="print") window.print();
+  else if(a==="print") openExportDialog("fa");
   else if(a==="del"){
     const yk=curYear(); if(!yk) return;
     if(confirm(`Jahr ${yk} mit allen Daten löschen?\n\nTipp: vorher „Sicherung speichern“.`)){
@@ -774,6 +1061,8 @@ function render(){
   else if(v==="rechnung") renderRechnung(view,yk);
   else if(v==="finanzamt") renderFinanzamt(view,yk);
   else renderOverview(view,yk);
+  if(v==="uebersicht"||v==="finanzamt") countUp(view);
+  setTimeout(()=>view.classList.add("settled"),1500);
   fitSoon();
 }
 /* Zahlen an die verfügbare Breite anpassen (kein Abschneiden am Handy) */
@@ -788,7 +1077,7 @@ let fitRaf=0;function fitSoon(){cancelAnimationFrame(fitRaf);fitRaf=requestAnima
 /* ---------- Übersicht ---------- */
 function signCls(v){return isFinite(v)?(v<-0.004?"neg":"pos"):"";}
 function kpi(l,v,type,color,sub){
-  return `<div class="card kpi"><div class="l"><i style="background:${color}"></i>${l}</div><div class="v ${type==="eur"?signCls(v):""}">${fmt(v,type)}</div>${sub?`<div class="s">${sub}</div>`:""}</div>`;
+  return `<div class="card kpi"><div class="l"><i style="background:${color}"></i>${l}</div><div class="v ${type==="eur"?signCls(v):""}" data-cv="${isFinite(v)?v:""}" data-ct="${type}">${fmt(v,type)}</div>${sub?`<div class="s">${sub}</div>`:""}</div>`;
 }
 function ring(pct){
   const p=isFinite(pct)?Math.max(0,Math.min(100,pct)):0, r=46, c=2*Math.PI*r;
@@ -810,7 +1099,7 @@ function renderOverview(view,yk){
   <div class="grid g-hero">
     <div class="card hero">
       <div class="lbl">GuV nach THG-Prämie ${yk}</div>
-      <div class="big ${signCls(T.guvThg)}">${fmt(T.guvThg,"eur")}</div>
+      <div class="big ${signCls(T.guvThg)}" data-cv="${isFinite(T.guvThg)?T.guvThg:""}" data-ct="eur">${fmt(T.guvThg,"eur")}</div>
       <div class="muted" style="font-size:12.5px">${filled} von 12 Monaten mit Ladedaten</div>
       <div class="row">
         <div><span class="muted">GuV Wallbox</span><b class="${signCls(T.guv)}">${fmt(T.guv,"eur")}</b></div>
@@ -844,14 +1133,14 @@ function renderOverview(view,yk){
   const wi=document.getElementById("wImport"); if(wi) wi.addEventListener("click",()=>document.getElementById("fileImport").click());
 }
 /* ---------- Erfassung (handyfreundlich, Monat für Monat) ---------- */
-function monthHasData(y,m){return INPUT_KEYS.some(k=>k!=="miete"&&String(y.rows[k][m]).trim()!=="");}
+function monthHasData(y,m){return INPUT_KEYS.some(k=>k!=="miete"&&String(y.rows[k][m]).trim()!=="")||(y.custom||[]).some(c=>String(c.vals[m]).trim()!=="");}
 function renderEntry(view,yk){
   const y=state.years[yk], p=y.params;
   let m=Number(state.active.month); if(!(m>=0&&m<=11)) m=Math.min(11,Math.max(0,new Date().getMonth()));
   state.active.month=m;
-  const fld=(key,label,unit,type)=>`<div class="field"><label for="f_${key}">${esc(label)}</label>
+  const fld=(key,label,unit,type)=>{const lab=(key==="fremd"||key==="sonstige"||/^(fa|cu)\d+$/.test(key))?label:L(key==="pub"&&!p.showPriv?"pubAll":key,label);return `<div class="field"><label for="f_${key}">${esc(lab)}</label>
     <div class="inwrap" data-wrap="${key}"><input id="f_${key}" type="text" inputmode="decimal" autocomplete="off" data-key="${key}" data-type="${type}" placeholder="0"><span>${unit}</span></div>
-    <div class="calc-hint" data-hint="${key}"></div></div>`;
+    <div class="calc-hint" data-hint="${key}"></div></div>`;};
   view.innerHTML=`<div class="months" id="months">${MONTHS_S.map((s,i)=>`<button type="button" class="mchip ${i===m?"active":""} ${monthHasData(y,i)?"has":""}" data-m="${i}">${s}<small></small></button>`).join("")}</div>
   <div class="mhead"><button type="button" class="icon-btn" id="mPrev" aria-label="Vormonat">‹</button><h2>${MONTHS[m]} ${yk}</h2><div class="grow"></div>
     <button type="button" class="icon-btn" id="mNext" aria-label="Folgemonat">›</button></div>
@@ -865,6 +1154,7 @@ function renderEntry(view,yk){
       ${p.showSonstige?fld("sonstige",p.sonstigeLabel,"€","eur"):""}${p.showAuswaerts?fld("komplett","Kosten Mercedes Me komplett","€","eur"):""}</div></div>
     <div class="fgroup"><h3>Fahrzeug</h3><div class="fields">
       ${fld("miete","Miete Mercedes","€","eur")}${fld("sonder","Sonderzahlung Miete/Reparatur","€","eur")}${p.showKm?fld("km","Gefahrene km","km","int"):""}</div></div>
+    ${(y.custom||[]).length?`<div class="fgroup"><h3>Eigene Zeilen</h3><div class="fields">${y.custom.map((c,i)=>fld("cu"+i,(c.name+" "+KIND_SYM[c.kind]).trim(),c.kind==="info"?"":"€",c.kind==="info"?"num":"eur")).join("")}</div></div>`:""}
     ${y.fa.length?`<div class="fgroup"><h3>Betriebsausgaben (Finanzamt)</h3><div class="fields">${y.fa.map((r,i)=>fld("fa"+i,r.name,"€","eur")).join("")}</div></div>`:""}
     <div class="muted" style="font-size:12px;margin-top:8px">Tipp: Rechnungen wie <b>290+496</b> sind möglich (am Handy ggf. Tastatur mit „+“ nutzen).</div>
   </div>
@@ -880,9 +1170,11 @@ function renderEntry(view,yk){
     view.querySelector(`[data-hint="${key}"]`).textContent=!r.ok?"Ungültige Eingabe":(r.expr?(focused?"= "+fmt(r.v,t):"Rechnung: "+raw):"");
     if(!focused) inp.value=r.empty?"":(r.ok?fmt(r.v,t):raw);
   };
+  let prevRes={};
   const results=()=>{
     const R=calcRechnung(y), F=calcFinanzamt(state,yk);
-    const row=(l,v,t,main)=>`<div class="res ${main?"main":""}"><span>${l}</span><b class="${t==="eur"&&main?signCls(v):""}">${fmt(v,t)}${t==="kwh"?" kWh":""}</b></div>`;
+    let ri=0;
+    const row=(l,v,t,main)=>`<div class="res ${main?"main":""}" data-ri="${ri++}"><span>${l}</span><b class="${t==="eur"&&main?signCls(v):""}" data-v="${isFinite(v)?v:""}" data-t="${t}" data-s="${t==="kwh"?" kWh":""}">${fmt(v,t)}${t==="kwh"?" kWh":""}</b></div>`;
     document.getElementById("mres").innerHTML=
       row("Geladen gesamt",R.kwh[m],"kwh")+row("PV-Eigenversorgung",R.eigen[m],"pct")+
       row("Kosten kWh",R.kosten[m],"eur")+row("„Ersparnis“ PV",R.ersparnis[m],"eur")+
@@ -894,14 +1186,22 @@ function renderEntry(view,yk){
       row("GuV nach Fahrzeugmiete",R.guvMiete[m],"eur",true)+
       row("EÜR 1 (Finanzamt)",F.euer1[m],"eur")+row("EÜR 2 (Finanzamt)",F.euer2[m],"eur",true)+
       `<div class="res"><span>Kumuliert nach THG bis ${MONTHS_S[m]}</span><b class="${signCls(R.guvThgKum[m])}">${fmt(R.guvThgKum[m],"eur")}</b></div>`;
+    document.querySelectorAll("#mres .res").forEach(r=>{
+      const b=r.querySelector("b[data-v]"); if(!b||b.dataset.v==="") return;
+      const id=r.dataset.ri, nv=Number(b.dataset.v), ov=prevRes[id];
+      if(ov!==undefined&&Math.abs(ov-nv)>0.004){animateNum(b,ov,nv,b.dataset.t,b.dataset.s);if(r.classList.contains("main"))r.classList.add("flash");}
+      prevRes[id]=nv;
+    });
     const chip=view.querySelector(`.mchip[data-m="${m}"]`); if(chip) chip.classList.toggle("has",monthHasData(y,m));
     fitSoon();
   };
   inputs.forEach(inp=>{
     paint(inp,false);
-    inp.addEventListener("focus",()=>{inp.value=getRaw(y,inp.dataset.key,m);paint(inp,true);try{inp.select();}catch(e){}});
+    inp.addEventListener("focus",()=>{inp.dataset.prev=getRaw(y,inp.dataset.key,m);inp.value=inp.dataset.prev;paint(inp,true);try{inp.select();}catch(e){}});
     inp.addEventListener("input",()=>{setRaw(y,inp.dataset.key,m,inp.value.trim());paint(inp,true);results();save();});
-    inp.addEventListener("blur",()=>paint(inp,false));
+    inp.addEventListener("blur",()=>{paint(inp,false);const raw=getRaw(y,inp.dataset.key,m);
+      if(inp.dataset.prev!==undefined&&raw!==inp.dataset.prev){const r=evalExpr(raw);if(r.ok&&!r.empty&&Math.abs(r.v)>0.004)floatFx(inp,kindOfKey(y,inp.dataset.key),r.v,inp.dataset.type);}
+      delete inp.dataset.prev;});
     inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const i=inputs.indexOf(inp);if(inputs[i+1])inputs[i+1].focus();else inp.blur();}});
   });
   results();
@@ -909,18 +1209,23 @@ function renderEntry(view,yk){
 /* ---------- Tabellenbausteine ---------- */
 const TONE={in:"var(--warn)",grey:"var(--muted)",red:"var(--neg)",green:"var(--pos)",blue:"var(--blue)",plain:"transparent",acc:"var(--acc2)"};
 function headRow(){return `<tr><th class="lbl">Beschreibung</th>${MONTHS.map(m=>`<th>${m}</th>`).join("")}<th>Jahr</th></tr>`;}
-function secRow(t){return `<tr class="sec"><td class="lbl">${esc(t)}</td><td colspan="13"></td></tr>`;}
-function inputRow(key,label,tone,type){
-  return `<tr style="--tone:${TONE[tone]}"><td class="lbl">${esc(label)}</td>`+
-    MONTHS.map((_,m)=>`<td class="cell-in"><input type="text" inputmode="decimal" data-key="${key}" data-m="${m}" data-type="${type}" aria-label="${esc(label)} ${MONTHS[m]}"></td>`).join("")+
+function secRow(t,lid){
+  if(lid&&ui().editMode) return `<tr class="sec"><td class="lbl">${lblEditor(lid,t)}</td><td colspan="13"></td></tr>`;
+  return `<tr class="sec"><td class="lbl">${esc(lid?L(lid,t):t)}</td><td colspan="13"></td></tr>`;
+}
+function inputRow(key,label,tone,type,lid){
+  lid=lid||key; const shown=lblText(lid,label);
+  return `<tr style="--tone:${TONE[tone]}">${lblCell(lid,label)}`+
+    MONTHS.map((_,m)=>`<td class="cell-in"><input type="text" inputmode="decimal" data-key="${key}" data-m="${m}" data-type="${type}" aria-label="${esc(shown)} ${MONTHS[m]}"></td>`).join("")+
     `<td class="tot" data-out="${key}:T"></td></tr>`;
 }
-function calcRow(key,label,tone,type,bold){
-  return `<tr class="${bold?"res-row":""}" style="--tone:${TONE[tone]}" data-type="${type}"><td class="lbl">${esc(label)}</td>`+
+function calcRow(key,label,tone,type,bold,lid){
+  lid=lid||key;
+  return `<tr class="${bold?"res-row":""}" style="--tone:${TONE[tone]}" data-type="${type}">${lblCell(lid,label)}`+
     MONTHS.map((_,m)=>`<td data-out="${key}:${m}"></td>`).join("")+`<td class="tot" data-out="${key}:T"></td></tr>`;
 }
-function getRaw(y,key,m){if(key.startsWith("fa")){return y.fa[Number(key.slice(2))].vals[m];}return y.rows[key][m];}
-function setRaw(y,key,m,v){if(key.startsWith("fa")) y.fa[Number(key.slice(2))].vals[m]=v; else y.rows[key][m]=v;}
+function getRaw(y,key,m){if(/^fa\d+$/.test(key))return y.fa[Number(key.slice(2))].vals[m];if(/^cu\d+$/.test(key))return y.custom[Number(key.slice(2))].vals[m];return y.rows[key][m];}
+function setRaw(y,key,m,v){if(/^fa\d+$/.test(key))y.fa[Number(key.slice(2))].vals[m]=v;else if(/^cu\d+$/.test(key))y.custom[Number(key.slice(2))].vals[m]=v;else y.rows[key][m]=v;}
 function showInput(inp,y){
   const raw=getRaw(y,inp.dataset.key,Number(inp.dataset.m)), r=evalExpr(raw), t=inp.dataset.type==="eur"?"num2":inp.dataset.type;
   inp.classList.toggle("err",!r.ok); inp.classList.toggle("expr",!!r.expr);
@@ -929,7 +1234,8 @@ function showInput(inp,y){
 }
 function wireInputs(root,y,update){
   const inputs=[...root.querySelectorAll("td.cell-in input")];
-  const commit=inp=>{const v=inp.value.trim(),k=inp.dataset.key,m=Number(inp.dataset.m);if(v!==getRaw(y,k,m)){setRaw(y,k,m,v);save();update();}};
+  const commit=inp=>{const v=inp.value.trim(),k=inp.dataset.key,m=Number(inp.dataset.m);if(v!==getRaw(y,k,m)){setRaw(y,k,m,v);save();update();
+    if(v&&!reduceMotion()){const td=inp.parentNode,kd=kindOfKey(y,k);td.classList.remove("fl-in","fl-out","fl-neu");void td.offsetWidth;td.classList.add("fl-"+kd);setTimeout(()=>td.classList.remove("fl-"+kd),1000);}}};
   inputs.forEach(inp=>{
     showInput(inp,y);
     inp.addEventListener("focus",()=>{inp.value=getRaw(y,inp.dataset.key,Number(inp.dataset.m));try{inp.select();}catch(e){}});
@@ -952,24 +1258,26 @@ function fillOutputs(root,data,typeMap){
 }
 /* ---------- EÜR Rechnung ---------- */
 function renderRechnung(view,yk){
-  const y=state.years[yk], p=y.params;
-  let h=`<div class="legend"><span style="--c:var(--in)">Eingabe (Zahl oder Rechnung)</span><span style="--c:var(--pos)">Ergebnis</span><span style="--c:var(--neg)">Kosten</span><span class="nob">Tabelle seitlich wischen · Erfassung am Handy einfacher über „Erfassen“</span></div>`;
+  const y=state.years[yk], p=y.params, CU=y.custom||[];
+  let h=editBar(`<button type="button" class="btn sm" id="btnAddRow">+ Eigene Zeile</button>`);
+  h+=`<div class="legend"><span style="--c:var(--in)">Eingabe (Zahl oder Rechnung)</span><span style="--c:var(--pos)">Ergebnis</span><span style="--c:var(--neg)">Kosten</span><span class="nob">Tabelle seitlich wischen · Erfassung am Handy einfacher über „Erfassen“</span></div>`;
   h+=`<div class="tablewrap"><table class="sheet" id="tbl"><thead>${headRow()}</thead><tbody>`;
-  h+=secRow("Laden & Stromerzeugung");
+  h+=secRow("Laden & Stromerzeugung","s_laden");
   if(p.showPriv){
     h+=inputRow("pub","Geladene kWh Wallbox öffentlich OHS3","in","kwh");
     h+=inputRow("priv","Geladene kWh Wallbox privat OHS3","in","kwh");
     h+=calcRow("kwh","Geladene kWh öffentlich/privat","grey","kwh");
-  } else h+=inputRow("pub","Geladene kWh Wallbox öffentlich/privat OHS3","in","kwh");
+  } else h+=inputRow("pub","Geladene kWh Wallbox öffentlich/privat OHS3","in","kwh","pubAll");
   h+=inputRow("pv","Erzeugung Strom PV (kWh)","in","kwh");
   h+=calcRow("eigen","% Eigenversorgung durch PV-Anlage","grey","pct");
-  h+=secRow("Gutschrift / Verlust Wallbox");
+  h+=secRow("Gutschrift / Verlust Wallbox","s_guv");
   h+=calcRow("kosten","Kosten kWh","red","eur");
-  if(p.showFremd) h+=inputRow("fremd",p.fremdLabel,"in","eur");
-  if(p.showSonstige) h+=inputRow("sonstige",p.sonstigeLabel,"red","eur");
+  if(p.showFremd) h+=inputRow("fremd",p.fremdLabel,"in","eur","p:fremdLabel");
+  if(p.showSonstige) h+=inputRow("sonstige",p.sonstigeLabel,"red","eur","p:sonstigeLabel");
   h+=calcRow("ersparnis","„Ersparnis“ Stromerzeugung","green","eur");
   h+=inputRow("cocharge","Gutschrift CoCharge","in","eur");
   if(p.includeSale) h+=calcRow("erloes","Erlös durch Verkauf kWh (in GuV enthalten)","blue","eur");
+  CU.forEach((c,i)=>{if(c.kind!=="info") h+=custRow(c,i);});
   h+=calcRow("guv","GuV (Gutschrift/Verlust)","green","eur",true);
   h+=calcRow("guvKum","Kumuliert GuV","plain","eur");
   h+=inputRow("sessions","Anzahl Ladevorgänge","in","int");
@@ -984,24 +1292,29 @@ function renderRechnung(view,yk){
     h+=inputRow("km","Gefahrene km","in","int");
     h+=calcRow("per100","Kosten/Gutschrift pro 100 km","grey","eur");
   }
-  h+=secRow("THG-Prämie & Fahrzeug");
-  h+=calcRow("thg",`Erwartete THG-Prämie (${String(p.thg).replace(".",",")} €/kWh${p.showPriv?" öffentlich":""})`,"green","eur");
+  h+=secRow("THG-Prämie & Fahrzeug","s_thg");
+  h+=calcRow("thg",thgDef(p),"green","eur");
   h+=calcRow("guvThg","GuV nach THG-Prämie","green","eur",true);
   h+=calcRow("guvThgKum","Kumuliert GuV nach THG-Prämie","plain","eur");
   h+=inputRow("miete","Miete Mercedes","red","eur");
   h+=inputRow("sonder","Sonderzahlung Miete/Reparatur","red","eur");
   h+=calcRow("guvMiete","GuV nach Fahrzeugmiete nach THG","green","eur",true);
   h+=calcRow("guvMieteKum","Kumuliert GuV nach Fahrzeugmiete","plain","eur");
-  h+=secRow("Einspeisung Stadtwerke");
+  h+=secRow("Einspeisung Stadtwerke","s_einsp");
   h+=inputRow("verkauf","Verkauf kWh an Stadtwerke","in","kwh");
-  h+=calcRow("erloes",`Erlös durch Verkauf kWh${p.includeSale?"":" (nicht in GuV)"}`,"blue","eur");
-  h+=`<tr style="--tone:${TONE.blue}"><td class="lbl">Durchschnitt Erlös pro Monat</td>${MONTHS.map(()=>"<td></td>").join("")}<td class="tot" data-out="erloesAvg:T"></td></tr>`;
+  h+=calcRow("erloes",`Erlös durch Verkauf kWh${p.includeSale?"":" (nicht in GuV)"}`,"blue","eur",false,"erloes2");
+  h+=`<tr style="--tone:${TONE.blue}">${lblCell("erloesAvg","Durchschnitt Erlös pro Monat")}${MONTHS.map(()=>"<td></td>").join("")}<td class="tot" data-out="erloesAvg:T"></td></tr>`;
+  if(CU.some(c=>c.kind==="info")){
+    h+=secRow("Eigene Zeilen (nur Info)","s_info");
+    CU.forEach((c,i)=>{if(c.kind==="info") h+=custRow(c,i);});
+  }
   h+=`</tbody></table></div>`+paramCard(yk);
   view.innerHTML=h;
   const tbl=document.getElementById("tbl");
   const typeMap={kwh:"kwh",pub:"kwh",priv:"kwh",pv:"kwh",verkauf:"kwh",eigen:"pct",sessions:"int",km:"int"};
-  const update=()=>fillOutputs(tbl,calcRechnung(y),typeMap);
-  wireInputs(tbl,y,update); update(); wireParams(view,yk);
+  CU.forEach((c,i)=>{if(c.kind==="info")typeMap["cu"+i]="num";});
+  const update=()=>{const R=calcRechnung(y);R.cust.forEach((a,i)=>R.T["cu"+i]=sum(a));fillOutputs(tbl,R,typeMap);};
+  wireInputs(tbl,y,update); update(); wireParams(view,yk); wireLabelEdits(view,y); wireCustom(view,yk);
 }
 function paramCard(yk){
   const p=state.years[yk].params;
@@ -1050,14 +1363,15 @@ function renderFinanzamt(view,yk){
   h+=`<div class="grid g-2" style="margin-bottom:14px">
     <div class="card" id="bridgeCard"></div>
     <div class="card"><h2>Je Monat <span class="pill">Monat antippen = Weg zur EÜR 2 im Detail</span></h2><div id="stackBox"></div></div></div>`;
+  h+=editBar();
   h+=`<div class="legend"><span style="--c:var(--in)">Eingabe</span><span class="nob">Gutschrift Netto = CoCharge mit ${p.delay} Monat(en) Zahlungsverzug · Kosten kWh aus der Rechnung</span></div>`;
   h+=`<div class="tablewrap"><table class="sheet" id="tblF"><thead>${headRow()}</thead><tbody>`;
-  h+=calcRow("kwh","Geladene kWh Brutto","in","kwh");
-  h+=calcRow("brutto","Gutschrift Brutto","in","eur");
-  h+=calcRow("provision",`Provision externe Dienstleistung ${String(p.provision).replace(".",",")} %`,"red","eur");
-  h+=calcRow("kosten","Kosten kWh","red","eur");
-  h+=calcRow("netto","Gutschrift Netto","green","eur");
-  h+=calcRow("euer1","EÜR 1","green","eur",true);
+  h+=calcRow("kwh","Geladene kWh Brutto","in","kwh",false,"f_kwh");
+  h+=calcRow("brutto","Gutschrift Brutto","in","eur",false,"f_brutto");
+  h+=calcRow("provision",provDef(p),"red","eur",false,"f_prov");
+  h+=calcRow("kosten","Kosten kWh","red","eur",false,"f_kosten");
+  h+=calcRow("netto","Gutschrift Netto","green","eur",false,"f_netto");
+  h+=calcRow("euer1","EÜR 1","green","eur",true,"f_euer1");
   y.fa.forEach((r,i)=>{
     h+=`<tr style="--tone:${TONE.red}"><td class="lbl"><div style="display:flex;gap:4px;align-items:center"><input class="name" data-fa-name="${i}" value="${esc(r.name)}" aria-label="Bezeichnung Betriebsausgabe">
       <button type="button" class="btn danger sm noprint" data-fa-del="${i}" aria-label="Zeile löschen">✕</button></div></td>`+
@@ -1065,7 +1379,7 @@ function renderFinanzamt(view,yk){
       `<td class="tot" data-out="exp${i}:T"></td></tr>`;
   });
   h+=`<tr class="noprint"><td class="lbl"><button type="button" class="btn sm" id="btnAddFa">+ Betriebsausgabe</button></td><td colspan="13"></td></tr>`;
-  h+=calcRow("euer2","EÜR 2","green","eur",true);
+  h+=calcRow("euer2","EÜR 2","green","eur",true,"f_euer2");
   h+=`</tbody></table></div>`;
   h+=`<div class="card" style="margin-top:14px"><h2>Strompreise ${yk}</h2><div class="muted">${esc(p.labelA)}: <b style="color:var(--text)">${fmt(p.priceA,"price")}</b> · ${esc(p.labelB)}: <b style="color:var(--text)">${fmt(p.priceB,"price")}</b> (ab ${MONTHS[p.switchMonth]}) – änderbar unter „Rechnung“ → Parameter.</div></div>`;
   view.innerHTML=h;
@@ -1083,7 +1397,7 @@ function renderFinanzamt(view,yk){
   const update=()=>{const F=calcFinanzamt(state,yk);F.T.exp.forEach((v,i)=>F.T["exp"+i]=v);fillOutputs(tbl,F,{kwh:"kwh"});
     const ks=view.querySelectorAll(".g-kpi .kpi .v");[F.T.brutto,-(F.T.provision+F.T.kosten+sum(F.T.exp)),F.T.euer1,F.T.euer2].forEach((v,i)=>{if(ks[i]){ks[i].textContent=fmt(v,"eur");ks[i].className="v "+signCls(v);}});
     drawCharts(F);fitSoon();};
-  wireInputs(tbl,y,update); update();
+  wireInputs(tbl,y,update); update(); wireLabelEdits(view,y);
   tbl.querySelectorAll("[data-fa-name]").forEach(el=>el.addEventListener("change",()=>{y.fa[Number(el.dataset.faName)].name=el.value||"Betriebsausgabe";save();drawCharts(calcFinanzamt(state,yk));}));
   tbl.querySelectorAll("[data-fa-del]").forEach(el=>el.addEventListener("click",()=>{const i=Number(el.dataset.faDel);
     if(confirm(`Zeile „${y.fa[i].name}“ löschen?`)){y.fa.splice(i,1);save();render();}}));
@@ -1150,14 +1464,14 @@ function svgWrap(inner,defs,h){return `<svg class="chart" viewBox="0 0 ${CW} ${h
 function grad(id,c){return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="1"/><stop offset="1" stop-color="${c}" stop-opacity=".45"/></linearGradient>`;}
 function rbar(x,y0,y1,w,fill,title,r){
   const top=Math.min(y0,y1),h=Math.max(1.5,Math.abs(y1-y0));r=r==null?Math.min(5,w/2,h/2):Math.min(r,w/2,h/2);
-  return `<rect x="${x}" y="${top}" width="${w}" height="${h}" rx="${r}" fill="${fill}"><title>${title}</title></rect>`;
+  return `<rect class="bar ${y1>y0?"dn":"up"}" x="${x}" y="${top}" width="${w}" height="${h}" rx="${r}" fill="${fill}"><title>${title}</title></rect>`;
 }
 function barLine(bars,line){
   const id="g"+(++gid), s=scale(bars.concat(line)), a=axes(s,MONTHS_S,"€"); let g=a.g;
   bars.forEach((v,i)=>{if(!isFinite(v))return;g+=rbar(PL+a.bw*i+a.bw*.22,s.y(0),s.y(v),a.bw*.56,`url(#${id}${v<0?"n":"p"})`,`${MONTHS[i]}: ${fmt(v,"eur")}`);});
   const pts=line.map((v,i)=>[PL+a.bw*i+a.bw/2,s.y(v)]);
   g+=`<path d="M${pts[0][0]},${s.y(0)} L${pts.map(p=>p.join(",")).join(" L")} L${pts[11][0]},${s.y(0)} Z" fill="url(#${id}a)"/>`;
-  g+=`<polyline fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p=>p.join(",")).join(" ")}"/>`;
+  g+=`<polyline class="ln" pathLength="1" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p=>p.join(",")).join(" ")}"/>`;
   pts.forEach((p,i)=>g+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--bg)" stroke="#22d3ee" stroke-width="2"><title>${MONTHS[i]} kumuliert: ${fmt(line[i],"eur")}</title></circle>`);
   g+=legend([{c:"#34d399",n:"Gewinn"},{c:"#f87171",n:"Verlust"},{c:"#22d3ee",n:"Kumuliert"}]);
   return svgWrap(g,grad(id+"p","#34d399")+grad(id+"n","#f87171")+`<linearGradient id="${id}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee" stop-opacity=".22"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient>`);
@@ -1166,7 +1480,7 @@ function lines(series){
   const s=scale(series.flatMap(x=>x.d)), a=axes(s,MONTHS_S,"€"); let g=a.g;
   series.forEach(se=>{
     const pts=se.d.map((v,i)=>[PL+a.bw*i+a.bw/2,s.y(v)]);
-    g+=`<polyline fill="none" stroke="${se.c}" stroke-width="2.6" stroke-linejoin="round" points="${pts.map(p=>p.join(",")).join(" ")}"/>`;
+    g+=`<polyline class="ln" pathLength="1" fill="none" stroke="${se.c}" stroke-width="2.6" stroke-linejoin="round" points="${pts.map(p=>p.join(",")).join(" ")}"/>`;
     pts.forEach((p,i)=>g+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--bg)" stroke="${se.c}" stroke-width="2"><title>${se.n} ${MONTHS[i]}: ${fmt(se.d[i],"eur")}</title></circle>`);
   });
   return svgWrap(g+legend(series));
@@ -1221,7 +1535,7 @@ function euerStack(y,F,selM){
     });
   }
   const pts=F.euer2.map((v,i)=>[PL+a.bw*i+a.bw/2,yv(v)]);
-  g+=`<polyline fill="none" stroke="#60a5fa" stroke-width="2.6" stroke-linejoin="round" points="${pts.map(p=>p.join(",")).join(" ")}"/>`;
+  g+=`<polyline class="ln" pathLength="1" fill="none" stroke="#60a5fa" stroke-width="2.6" stroke-linejoin="round" points="${pts.map(p=>p.join(",")).join(" ")}"/>`;
   pts.forEach((p,i)=>g+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--bg)" stroke="#60a5fa" stroke-width="2.2"><title>${MONTHS[i]} · EÜR 2: ${fmt(F.euer2[i],"eur")}</title></circle>`);
   for(let m=0;m<12;m++) g+=`<rect data-sm="${m}" x="${PL+a.bw*m}" y="0" width="${a.bw}" height="${CH}" fill="transparent" style="cursor:pointer"><title>${MONTHS[m]}: EÜR 2 ${fmt(F.euer2[m],"eur")}</title></rect>`;
   return svgWrap(g,"",CH)+hLegend(parts.map(p=>({n:p.n,c:p.c})).concat([{n:"EÜR 2",c:"#60a5fa",k:"ln"}]));
@@ -1250,7 +1564,7 @@ function euerBridge(y,F,m){
     const xa=X(Math.min(s.a,s.b)), wb=Math.max(2,Math.abs(X(s.b)-X(s.a)));
     if(s.t) g+=`<rect x="0" y="${yy+1}" width="${CW}" height="${RH-2}" rx="8" fill="${s.c}" opacity=".08"/>`;
     g+=`<text x="6" y="${yy+RH/2+4}" font-size="${small?11:12}" font-weight="${s.t?700:500}" fill="${s.t?"var(--text)":"var(--muted)"}">${esc(trunc(s.n,small?19:30))}<title>${esc(s.n)}</title></text>`;
-    g+=`<rect x="${xa}" y="${by}" width="${wb}" height="${bh}" rx="5" fill="${s.c}" opacity="${s.t?1:.9}"><title>${esc(s.n)}: ${fmt(s.v,"eur")}</title></rect>`;
+    g+=`<rect class="hb" x="${xa}" y="${by}" width="${wb}" height="${bh}" rx="5" fill="${s.c}" opacity="${s.t?1:.9}"><title>${esc(s.n)}: ${fmt(s.v,"eur")}</title></rect>`;
     if(i<steps.length-1){const nx=X(s.b);g+=`<line x1="${nx}" x2="${nx}" y1="${by+bh}" y2="${by+RH}" stroke="var(--muted)" stroke-dasharray="2 3"/>`;}
     const col=s.t?(s.v<-0.004?"var(--neg)":"var(--text)"):(s.v<-0.004?"var(--neg)":"var(--pos)");
     g+=`<text x="${CW-4}" y="${yy+RH/2+4}" font-size="${small?11.5:12.5}" font-weight="${s.t?800:600}" text-anchor="end" fill="${col}">${fmt(s.v,"eur")}</text>`;
