@@ -70,7 +70,8 @@ main{padding-top:10px}
 .hero .row b{font-size:15px;display:block;white-space:nowrap;overflow:hidden;max-width:100%}
 .hero .row>div{min-width:0;max-width:100%}
 .hero{min-width:0;overflow:hidden}.hero .big{white-space:nowrap;overflow:hidden;max-width:100%}
-.ringwrap{display:flex;align-items:center;gap:16px}
+.ringwrap{display:flex;align-items:center;gap:16px;min-width:0}.ringwrap .res-list{min-width:0}
+@media (max-width:400px){[data-zoom="l"] .ring{width:80px;height:80px}[data-zoom="l"] .ringwrap{gap:10px}}
 .ring{width:120px;height:120px;flex:none}
 .kpi .l{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
 .kpi .l i{width:8px;height:8px;border-radius:50%;display:inline-block}
@@ -187,7 +188,7 @@ dialog input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--b
 .due{border-color:var(--warn)!important}
 label.dl{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
 label.dl input{font-size:16px;font-weight:500;margin:0 0 10px}
-dialog{max-height:90vh;overflow:auto}
+dialog{max-height:calc(88vh / var(--uiz,1));overflow:auto;width:min(380px,calc(92vw / var(--uiz,1)))}
 .welcome{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .bkstatus{display:none;overflow-wrap:anywhere;font-size:13px;line-height:1.45;padding:10px 12px;border-radius:12px;margin:0 0 12px;border:1px solid var(--border);background:var(--card2)}
 .bkstatus.show{display:block}
@@ -275,6 +276,34 @@ details.odset{margin-top:10px}
 #btnBackup[data-cs="sync"]::after{animation:odpulse 1s ease-in-out infinite}
 #btnBackup[data-cs="auth"]::after,#btnBackup[data-cs="conflict"]::after,#btnBackup[data-cs="error"]::after{background:var(--neg)}
 @keyframes odpulse{50%{opacity:.25}}
+/* Kacheln, Rechenleiste, Textgröße */
+.app>.top,.app>main,dialog,.toast{zoom:var(--uiz,1)}
+.views button{font-size:calc(10.5px * var(--uiz,1))!important;min-width:0;padding-left:2px!important;padding-right:2px!important}.views button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.views{gap:2px}.views button svg{width:calc(22px * var(--uiz,1));height:calc(22px * var(--uiz,1))}
+.tilehead{display:flex;align-items:center;gap:8px;margin:2px 0 10px}
+.tilehead .sech{font-size:15px;margin:0;font-weight:700}
+.tilehead .btn{margin-left:auto}
+.tile{position:relative;display:flex;flex-direction:column}
+.tile .tl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tspark{width:100%;height:30px;margin-top:8px;display:block}
+.tdelta{font-size:11.5px;font-weight:700;margin-top:6px;color:var(--muted)}
+.tdelta.good{color:var(--pos)}.tdelta.bad{color:var(--neg)}
+.tlist{display:flex;flex-direction:column;gap:6px}
+.titem{display:flex;align-items:center;gap:4px;border:1px solid var(--border);background:var(--card);border-radius:12px;padding:6px 8px}
+.titem .tn{flex:1;min-width:0;font-weight:600;font-size:13.5px;overflow-wrap:anywhere;hyphens:auto}
+.titem .mini{font-size:17px;padding:6px 9px}
+.mini:disabled{opacity:.3;cursor:default}
+.tadd{display:flex;flex-wrap:wrap;gap:6px}
+.tadd .chip{font-size:12.5px;padding:6px 11px}
+.mvbtn{font-size:15px!important;padding:2px 6px!important}
+#calcBar{position:fixed;left:0;right:0;bottom:0;z-index:70;display:none;gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--nav);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--border)}
+#calcBar.show{display:flex}
+#calcBar button{flex:1;min-width:0;height:44px;border-radius:10px;border:1px solid var(--border);background:var(--card2);font-size:20px;font-weight:700;color:var(--text);cursor:pointer}
+#calcBar button[data-ck="OK"]{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0b1020;border-color:transparent}
+#calcBar button:active{transform:scale(.94)}
+.zsel{display:flex;gap:6px;padding:4px 8px 8px}
+.zsel button{flex:1;border:1px solid var(--border);background:var(--card);border-radius:10px;padding:7px 4px;cursor:pointer;font-weight:600}
+.zsel button.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0b1020;border-color:transparent}
+.zsel button[data-z="m"]{font-size:15px}.zsel button[data-z="l"]{font-size:17px}
 @media (max-width:860px){
   .app{padding:0 12px calc(92px + env(safe-area-inset-bottom))}
   .views{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));margin:0;width:auto;z-index:30;justify-content:space-around;
@@ -298,6 +327,15 @@ details.odset{margin-top:10px}
   td.cell-in input{min-width:74px}
   .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
   .brand .sub{display:none}
+body{font-size:15px}
+.kpi .l{font-size:13px}
+.res span{font-size:14px}
+.fgroup h3{font-size:12.5px}
+.field label{font-size:13.5px}
+.inwrap input{font-size:18px;padding:12px 0}
+table.sheet{font-size:13.5px}
+table.sheet .lbl{font-size:13px}
+.views button{font-size:11.5px}
 }
 @media (max-width:380px){.fields{grid-template-columns:1fr}}
 @page{size:A4 landscape;margin:11mm 10mm}
@@ -361,6 +399,8 @@ details.odset{margin-top:10px}
 <dialog id="dlgExport"></dialog>
 <dialog id="dlgBackup"></dialog>
 <dialog id="dlgRow"></dialog>
+<dialog id="dlgTiles"></dialog>
+<div id="calcBar" role="toolbar" aria-label="Rechenzeichen"></div>
 <input type="file" id="fileImport" accept=".json,.txt,application/json,text/plain,application/octet-stream" hidden>
 <div class="toast" id="msg" role="status" aria-live="polite"></div>
 <script>
@@ -412,7 +452,7 @@ function defaultParams(){
 function newYear(prev){
   const y={params:defaultParams(),rows:{},fa:[{name:"Sonstige Betriebsausgaben",vals:blank12()}],custom:[],note:""};
   INPUT_KEYS.forEach(k=>y.rows[k]=blank12());
-  if(prev){y.params=Object.assign(defaultParams(),JSON.parse(JSON.stringify(prev.params)));y.custom=(prev.custom||[]).map(c=>({name:c.name,kind:c.kind,vals:blank12()}));}
+  if(prev){y.params=Object.assign(defaultParams(),JSON.parse(JSON.stringify(prev.params)));y.custom=(prev.custom||[]).map(c=>({name:c.name,kind:c.kind,unit:c.unit,vals:blank12()}));}
   return y;
 }
 /* ======================= BERECHNUNG (analog Excel-Formeln) ======================= */
@@ -439,7 +479,7 @@ function calcRechnung(y){
   R.gesamt=M.map(m=>R.guv[m]-ausw[m]);
   R.gesamtKum=cum(R.gesamt);
   R.per100=M.map(m=>div(R.gesamt[m]*100,R.km[m]));
-  R.thg=M.map(m=>R.pub[m]*(Number(p.thg)||0));      // wie Excel: THG auf Zeile "öffentlich"
+  R.thg=M.map(m=>R.kwh[m]*(Number(p.thg)||0));      // THG-Prämie auf alle geladenen kWh (öffentlich + privat)
   R.guvThg=M.map(m=>R.gesamt[m]+R.thg[m]);
   R.guvThgKum=cum(R.guvThg);
   R.guvMiete=M.map(m=>R.guvThg[m]-R.miete[m]-R.sonder[m]);
@@ -490,14 +530,14 @@ function emptyState(){const y=String(new Date().getFullYear());const s={version:
 function persistLocal(){try{localStorage.setItem(STORE_KEY,JSON.stringify(state));storageOK=true;}catch(e){storageOK=false;}}
 let lastDataStr="";
 function normalize(s){
-  s.version=1; s.active=s.active||{}; s.meta=s.meta||{}; s.labels=(s.labels&&typeof s.labels==="object")?s.labels:{};
+  s.version=1; s.active=s.active||{}; s.meta=s.meta||{}; s.labels=(s.labels&&typeof s.labels==="object")?s.labels:{}; s.tiles=Array.isArray(s.tiles)?s.tiles.filter(x=>typeof x==="string"):null;
   Object.keys(s.years).forEach(k=>{
     const y=s.years[k];
     y.params=Object.assign(defaultParams(),y.params||{});
     y.rows=y.rows||{};
     INPUT_KEYS.forEach(r=>{const a=Array.isArray(y.rows[r])?y.rows[r]:[];y.rows[r]=[...Array(12)].map((_,i)=>a[i]==null?"":String(a[i]));});
     y.fa=Array.isArray(y.fa)?y.fa.map(r=>({name:String(r.name||"Betriebsausgabe"),vals:[...Array(12)].map((_,i)=>r.vals&&r.vals[i]!=null?String(r.vals[i]):"")})):[];
-    y.custom=Array.isArray(y.custom)?y.custom.map(r=>({name:String(r.name||"Eigene Zeile"),kind:["in","out","info"].includes(r.kind)?r.kind:"info",vals:[...Array(12)].map((_,i)=>r.vals&&r.vals[i]!=null?String(r.vals[i]):"")})):[];
+    y.custom=Array.isArray(y.custom)?y.custom.map(r=>({name:String(r.name||"Eigene Zeile"),kind:["in","out","info"].includes(r.kind)?r.kind:"info",unit:r.unit==="num"?"num":"eur",vals:[...Array(12)].map((_,i)=>r.vals&&r.vals[i]!=null?String(r.vals[i]):"")})):[];
     y.note=y.note||"";
   });
   const keys=yearKeys(s);
@@ -532,8 +572,10 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",
 function L(id,def){const l=state&&state.labels;return (l&&typeof l[id]==="string"&&l[id].trim())?l[id]:def;}
 const KIND_TAG={in:"+ Einnahme",out:"− Kosten",info:"Info"};
 const KIND_SYM={in:"(+)",out:"(−)",info:""};
+function cuType(c){return c.kind==="info"&&c.unit==="num"?"num":"eur";}
+function cuKindVal(c){return c.kind==="info"&&c.unit==="num"?"infoN":c.kind;}
 function provDef(p){return `Provision externe Dienstleistung ${String(p.provision).replace(".",",")} %`;}
-function thgDef(p){return `Erwartete THG-Prämie (${String(p.thg).replace(".",",")} €/kWh${p.showPriv?" öffentlich":""})`;}
+function thgDef(p){return `Erwartete THG-Prämie (${String(p.thg).replace(".",",")} €/kWh, alle geladenen kWh)`;}
 function reduceMotion(){return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);}
 function kindOfKey(y,key){
   if(key==="cocharge") return "in";
@@ -569,7 +611,7 @@ function lblText(lid,def){return lid.startsWith("p:")?def:L(lid,def);}
 function lblCell(lid,def){return ui().editMode?`<td class="lbl">${lblEditor(lid,def)}</td>`:`<td class="lbl">${esc(lblText(lid,def))}</td>`;}
 function editBar(extra){
   const on=!!ui().editMode;
-  return `<div class="editbar noprint"><button type="button" class="btn sm ${on?"on":""}" id="btnEdit" aria-pressed="${on}">${on?"✓ Fertig":"✎ Bezeichnungen bearbeiten"}</button>${extra||""}${on?`<span class="muted" style="font-size:12px">Namen in der ersten Spalte ändern · ↺ = Standard · gilt für alle Jahre und Exporte</span>`:""}</div>`;
+  return `<div class="editbar noprint"><button type="button" class="btn sm ${on?"on":""}" id="btnEdit" aria-pressed="${on}">${on?"✓ Fertig":"✎ Bezeichnungen bearbeiten"}</button>${extra||""}${on?`<span class="muted" style="font-size:12px">Namen ändern · ↺ = Standard · eigene Zeilen mit ↑ ↓ verschieben · gilt für alle Jahre und Exporte</span>`:""}</div>`;
 }
 function wireLabelEdits(view,y){
   view.querySelectorAll("[data-lbl]").forEach(inp=>{
@@ -586,9 +628,9 @@ function wireLabelEdits(view,y){
 }
 /* Eigene Zeilen */
 function custRow(c,i){
-  const tone=c.kind==="in"?"green":c.kind==="out"?"red":"grey", type=c.kind==="info"?"num":"eur";
+  const tone=c.kind==="in"?"green":c.kind==="out"?"red":"grey", type=cuType(c);
   const lbl=ui().editMode
-    ?`<td class="lbl"><div class="lbledit"><input class="name" data-cu-name="${i}" value="${esc(c.name)}" aria-label="Bezeichnung eigene Zeile"><select data-cu-kind="${i}" aria-label="Art der Zeile">${[["in","+ Einnahme"],["out","− Kosten"],["info","Info"]].map(([v,t])=>`<option value="${v}"${c.kind===v?" selected":""}>${t}</option>`).join("")}</select><button type="button" class="mini del" data-cu-del="${i}" aria-label="Zeile löschen" title="Zeile löschen">✕</button></div></td>`
+    ?`<td class="lbl"><div class="lbledit"><input class="name" data-cu-name="${i}" value="${esc(c.name)}" aria-label="Bezeichnung eigene Zeile"><select data-cu-kind="${i}" aria-label="Art der Zeile">${[["in","+ Einnahme"],["out","− Kosten"],["info","Info (€)"],["infoN","Info (Zahl)"]].map(([v,t])=>`<option value="${v}"${cuKindVal(c)===v?" selected":""}>${t}</option>`).join("")}</select><button type="button" class="mini mvbtn" data-cu-up="${i}" aria-label="Zeile nach oben" title="nach oben">↑</button><button type="button" class="mini mvbtn" data-cu-dn="${i}" aria-label="Zeile nach unten" title="nach unten">↓</button><button type="button" class="mini del" data-cu-del="${i}" aria-label="Zeile löschen" title="Zeile löschen">✕</button></div></td>`
     :`<td class="lbl">${esc(c.name)}<span class="kindtag ${c.kind}">${KIND_TAG[c.kind]}</span></td>`;
   return `<tr style="--tone:${TONE[tone]}">${lbl}`+MONTHS.map((_,m)=>`<td class="cell-in"><input type="text" inputmode="decimal" data-key="cu${i}" data-m="${m}" data-type="${type}" aria-label="${esc(c.name)} ${MONTHS[m]}"></td>`).join("")+`<td class="tot" data-out="cu${i}:T"></td></tr>`;
 }
@@ -598,19 +640,32 @@ function wireCustom(view,yk){
     el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();el.blur();}});
     el.addEventListener("change",()=>{y.custom[Number(el.dataset.cuName)].name=el.value.trim()||"Eigene Zeile";save();render();});
   });
-  view.querySelectorAll("[data-cu-kind]").forEach(el=>el.addEventListener("change",()=>{y.custom[Number(el.dataset.cuKind)].kind=el.value;save();render();toast("Art geändert – GuV neu berechnet");}));
+  view.querySelectorAll("[data-cu-kind]").forEach(el=>el.addEventListener("change",()=>{const c=y.custom[Number(el.dataset.cuKind)];c.kind=el.value==="infoN"?"info":el.value;c.unit=el.value==="infoN"?"num":"eur";yearKeys().forEach(k=>(state.years[k].custom||[]).forEach(o=>{if(o.name===c.name){o.kind=c.kind;o.unit=c.unit;}}));save();render();toast("Art geändert – GuV neu berechnet");}));
   view.querySelectorAll("[data-cu-del]").forEach(el=>el.addEventListener("click",()=>{
     const i=Number(el.dataset.cuDel), c=y.custom[i];
     if(confirm(`Zeile „${c.name}“ im Jahr ${yk} löschen?\n\nDie Werte dieser Zeile in ${yk} gehen verloren.`)){y.custom.splice(i,1);save();render();toast("Zeile gelöscht");}
   }));
   const ab=view.querySelector("#btnAddRow"); if(ab) ab.addEventListener("click",()=>openRowDialog(yk));
+  const move=(i,dir)=>{
+    const grp=c=>c.kind==="info";
+    let j=i+dir; while(j>=0&&j<y.custom.length&&grp(y.custom[j])!==grp(y.custom[i])) j+=dir;
+    if(j<0||j>=y.custom.length){toast(dir<0?"Schon ganz oben":"Schon ganz unten");return;}
+    [y.custom[i],y.custom[j]]=[y.custom[j],y.custom[i]];
+    const order=y.custom.map(c=>c.name);
+    yearKeys().forEach(k=>{if(k===yk)return;const o=state.years[k];if(!o.custom||o.custom.length<2)return;
+      o.custom.sort((a,b)=>{const ia=order.indexOf(a.name),ib=order.indexOf(b.name);return (ia<0?1e9:ia)-(ib<0?1e9:ib);});});
+    save();render();
+    const nb=document.querySelector(`[data-cu-${dir<0?"up":"dn"}="${j}"]`); if(nb) nb.focus();
+  };
+  view.querySelectorAll("[data-cu-up]").forEach(b=>b.addEventListener("click",()=>move(Number(b.dataset.cuUp),-1)));
+  view.querySelectorAll("[data-cu-dn]").forEach(b=>b.addEventListener("click",()=>move(Number(b.dataset.cuDn),1)));
 }
 function openRowDialog(yk){
   const d=document.getElementById("dlgRow");
   d.innerHTML=`<form id="formRow"><h3>Eigene Zeile hinzufügen</h3>
     <label class="dl" style="margin-top:10px">Bezeichnung<input id="rowName" type="text" maxlength="60" autocomplete="off" placeholder="z. B. Wartung Wallbox"></label>
     <div class="muted" style="font-size:12.5px">Wie soll die Zeile zählen?</div>
-    <div class="segsel"><label><input type="radio" name="rk" value="in"><span>+ Einnahme</span></label><label><input type="radio" name="rk" value="out" checked><span>− Kosten</span></label><label><input type="radio" name="rk" value="info"><span>Nur Info</span></label></div>
+    <div class="segsel"><label><input type="radio" name="rk" value="in"><span>+ Einnahme</span></label><label><input type="radio" name="rk" value="out" checked><span>− Kosten</span></label><label><input type="radio" name="rk" value="info"><span>Info (€)</span></label><label><input type="radio" name="rk" value="infoN"><span>Info (Zahl)</span></label></div>
     <div class="muted" style="font-size:12px;margin-bottom:12px">Einnahmen und Kosten verändern die GuV im Reiter „Rechnung“. Für das Finanzamt bitte „+ Betriebsausgabe“ im Reiter „Finanzamt“ nutzen.</div>
     ${yearKeys().length>1?`<label class="chkrow"><input type="checkbox" id="rowAll" checked><span>In allen Jahren anlegen</span></label>`:""}
     <div class="dlg-actions"><button class="btn" type="button" id="rowCancel">Abbrechen</button><button class="btn primary" type="submit">Hinzufügen</button></div></form>`;
@@ -619,9 +674,9 @@ function openRowDialog(yk){
     e.preventDefault();
     const nm=d.querySelector("#rowName"), name=nm.value.trim();
     if(!name){toast("Bitte eine Bezeichnung eingeben");nm.focus();return;}
-    const kind=(d.querySelector("input[name=rk]:checked")||{}).value||"out";
+    const kv=(d.querySelector("input[name=rk]:checked")||{}).value||"out", kind=kv==="infoN"?"info":kv, unit=kv==="infoN"?"num":"eur";
     const all=d.querySelector("#rowAll"), targets=all&&all.checked?yearKeys():[yk];
-    targets.forEach(k=>{const yy=state.years[k];yy.custom=yy.custom||[];if(!yy.custom.some(c=>c.name===name))yy.custom.push({name,kind,vals:blank12()});});
+    targets.forEach(k=>{const yy=state.years[k];yy.custom=yy.custom||[];if(!yy.custom.some(c=>c.name===name))yy.custom.push({name,kind,unit,vals:blank12()});});
     d.close();save();render();toast(`Zeile „${name}“ hinzugefügt`);
   });
   d.showModal(); setTimeout(()=>{const n=d.querySelector("#rowName");if(n)n.focus();},60);
@@ -652,7 +707,7 @@ function rechRows(k){
   r("guvMiete","GuV nach Fahrzeugmiete nach THG","guvMiete","eur",1);r("guvMieteKum","Kumuliert GuV nach Fahrzeugmiete","guvMieteKum");
   sec("s_einsp","Einspeisung Stadtwerke");
   r("verkauf","Verkauf kWh an Stadtwerke","verkauf","num");r("erloes2",`Erlös durch Verkauf kWh${p.includeSale?"":" (nicht in GuV)"}`,"erloes");
-  if(CU.some(c=>c.kind==="info")){sec("s_info","Eigene Zeilen (nur Info)");CU.forEach((c,i)=>{if(c.kind==="info")o.push({l:c.name,d:R.cust[i],t:sum(R.cust[i]),type:"num"});});}
+  if(CU.some(c=>c.kind==="info")){sec("s_info","Eigene Zeilen (nur Info)");CU.forEach((c,i)=>{if(c.kind==="info")o.push({l:c.name,d:R.cust[i],t:sum(R.cust[i]),type:cuType(c)});});}
   return o;
 }
 function finRows(k){
@@ -745,7 +800,7 @@ function importFile(file){
       const info="Sicherung"+(s.savedAt?" vom "+fmtDate(s.savedAt):"")+"\nEnthaltene Jahre: "+Object.keys(s.years).sort().join(", ");
       if(!confirm(info+"\n\nAktuelle Daten auf diesem Gerät durch diese Sicherung ersetzen?"))return;
       const keep={active:state.active,ui:state.ui};
-      state=normalize({version:1,years:s.years,labels:s.labels||state.labels||{},active:keep.active,ui:keep.ui,meta:{}});
+      state=normalize({version:1,years:s.years,labels:s.labels||state.labels||{},tiles:s.tiles||state.tiles,active:keep.active,ui:keep.ui,meta:{}});
       lastDataStr=dataOf(state);const now=Date.now();
       state.meta={updatedAt:now,backupAt:s.savedAt?new Date(s.savedAt).getTime():now,backupOf:now};
       persistLocal();updateBackupState();render();toast("Sicherung geladen");if(cloudOn())cloudOnChange();}
@@ -908,7 +963,7 @@ function openExportDialog(preset){
   });
   d.showModal();
 }
-function dataOf(s){return JSON.stringify({version:1,years:s.years,labels:s.labels||{}});}
+function dataOf(s){return JSON.stringify({version:1,years:s.years,labels:s.labels||{},tiles:s.tiles||null});}
 function hasRealData(s){
   return Object.values(s.years||{}).some(y=>INPUT_KEYS.some(k=>k!=="miete"&&(y.rows[k]||[]).some(v=>String(v).trim()!==""))||(y.fa||[]).some(r=>r.vals.some(v=>String(v).trim()!==""))||(y.custom||[]).some(r=>r.vals.some(v=>String(v).trim()!=="")));
 }
@@ -916,7 +971,7 @@ function hasRealData(s){
 /* Android-Chrome lässt beim Teilen nur bestimmte Dateitypen zu – .json gehört NICHT dazu.
    Deshalb wird zum Teilen eine .txt-Datei (Inhalt identisch, JSON) verwendet. */
 const BK_REMIND_DAYS=7;
-function backupJson(){return JSON.stringify({version:1,app:"EÜR Wallbox",savedAt:new Date().toISOString(),years:state.years,labels:state.labels||{}},null,1);}
+function backupJson(){return JSON.stringify({version:1,app:"EÜR Wallbox",savedAt:new Date().toISOString(),years:state.years,labels:state.labels||{},tiles:state.tiles||null},null,1);}
 function backupName(ext){return `EUER_Wallbox_Sicherung_${stamp()}.${ext||"json"}`;}
 function shareFile(json){return new File([json],backupName("txt"),{type:"text/plain"});}
 function changedSinceBackup(){return hasRealData(state)&&(state.meta.updatedAt||0)>(state.meta.backupOf||0);}
@@ -1143,7 +1198,7 @@ async function odDownload(m){
   if(!s||typeof s.years!=="object") throw new Error("Die Datei in OneDrive ist keine gültige Sicherung.");
   return s;
 }
-function odSame(s){try{const n=normalize({version:1,years:JSON.parse(JSON.stringify(s.years||{})),labels:s.labels||{},active:{},meta:{}});return dataOf(n)===dataOf(state);}catch(e){return false;}}
+function odSame(s){try{const n=normalize({version:1,years:JSON.parse(JSON.stringify(s.years||{})),labels:s.labels||{},tiles:s.tiles||null,active:{},meta:{}});return dataOf(n)===dataOf(state);}catch(e){return false;}}
 /* ---------- Speichern / Laden ---------- */
 function cloudOnChange(){
   if(!cloudOn()) return;
@@ -1176,7 +1231,7 @@ async function odPull(m){
   if(!m){toast("In OneDrive ist noch keine Datei vorhanden");odSet(od.dirty?"pending":"ok");return false;}
   const s=await odDownload(m);
   const keep={active:state.active,ui:state.ui,meta:state.meta||{}};
-  state=normalize({version:1,years:s.years,labels:s.labels||{},active:keep.active,ui:keep.ui,meta:keep.meta});
+  state=normalize({version:1,years:s.years,labels:s.labels||{},tiles:s.tiles||state.tiles,active:keep.active,ui:keep.ui,meta:keep.meta});
   lastDataStr=dataOf(state);
   const now=Date.now(); state.meta.updatedAt=now; state.meta.backupAt=now; state.meta.backupOf=now;
   od.etag=m.eTag; od.dirty=false; od.lastSync=now; odSave(); persistLocal();
@@ -1300,6 +1355,142 @@ async function odAction(a){
     odConflict=null; clearTimeout(odTimer); odSet("off",""); toast("Verbindung getrennt");
   }
 }
+/* ======================= ÜBERSICHT: FREI WÄHLBARE KACHELN ======================= */
+const TILE_DEFAULT=["cocharge","kosten","sessions","thg"];
+const TILE_COLORS=["#34d399","#f87171","#22d3ee","#a78bfa","#fbbf24","#60a5fa","#fb923c","#f472b6","#2dd4bf","#c084fc"];
+/* pol: 1 = mehr ist gut, -1 = mehr ist schlecht, 0 = neutral */
+function tileCatalog(y){
+  const p=y.params, c=[];
+  const add=(id,n,key,type,pol,src,neg)=>c.push({id,n,key,type,pol,src:src||"R",neg:!!neg});
+  add("cocharge",L("cocharge","Gutschrift CoCharge"),"cocharge","eur",1);
+  add("kosten",L("kosten","Kosten kWh"),"kosten","eur",-1,"R",true);
+  add("sessions",L("sessions","Ladevorgänge"),"sessions","int",1);
+  add("thg",L("thg","THG-Prämie (erwartet)"),"thg","eur",1);
+  add("guv",L("guv","GuV Wallbox"),"guv","eur",1);
+  add("guvThg",L("guvThg","GuV nach THG-Prämie"),"guvThg","eur",1);
+  add("guvMiete",L("guvMiete","GuV nach Fahrzeugmiete"),"guvMiete","eur",1);
+  add("kwh","Geladene kWh","kwh","kwhU",0);
+  add("pv",L("pv","PV-Erzeugung (kWh)"),"pv","kwhU",1);
+  add("ersparnis",L("ersparnis","„Ersparnis“ Stromerzeugung"),"ersparnis","eur",1);
+  add("verkauf",L("verkauf","Einspeisung (kWh)"),"verkauf","kwhU",1);
+  add("erloes","Erlös Einspeisung","erloes","eur",1);
+  add("fremd",p.fremdLabel,"fremd","eur",-1,"R",true);
+  add("sonstige",p.sonstigeLabel,"sonstige","eur",-1,"R",true);
+  add("auswCalc","Kosten auswärts geladen","auswCalc","eur",-1,"R",true);
+  add("miete",L("miete","Miete Mercedes"),"miete","eur",-1,"R",true);
+  add("sonder",L("sonder","Sonderzahlung Miete/Reparatur"),"sonder","eur",-1,"R",true);
+  add("km",L("km","Gefahrene km"),"km","kmU",0);
+  add("brutto",L("f_brutto","Gutschrift Brutto")+" (Finanzamt)","brutto","eur",1,"F");
+  add("euer1",L("f_euer1","EÜR 1"),"euer1","eur",1,"F");
+  add("euer2",L("f_euer2","EÜR 2"),"euer2","eur",1,"F");
+  (y.custom||[]).forEach(cu=>c.push({id:"cu:"+cu.name,n:cu.name,type:cuType(cu),pol:cu.kind==="in"?1:cu.kind==="out"?-1:0,src:"CU",name:cu.name,neg:cu.kind==="out",grp:"Eigene Zeilen"}));
+  (y.fa||[]).forEach(fa=>c.push({id:"fa:"+fa.name,n:fa.name,type:"eur",pol:-1,src:"FA",name:fa.name,neg:true,grp:"Betriebsausgaben"}));
+  return c;
+}
+function tileData(t,y,R,F){
+  if(!y) return null;
+  if(t.src==="R"){R=R||calcRechnung(y);return R[t.key];}
+  if(t.src==="F"){return F?F[t.key]:null;}
+  if(t.src==="CU"){const i=(y.custom||[]).findIndex(c=>c.name===t.name);if(i<0)return null;R=R||calcRechnung(y);return R.cust[i];}
+  if(t.src==="FA"){const i=(y.fa||[]).findIndex(c=>c.name===t.name);if(i<0)return null;return y.fa[i].vals.map(val);}
+  return null;
+}
+function tileList(){return Array.isArray(state.tiles)?state.tiles:TILE_DEFAULT.slice();}
+function miniSpark(d,color){
+  const W=120,H=30,f=d.filter(isFinite);if(!f.some(v=>Math.abs(v)>0.004))return "";
+  let mn=Math.min(0,...f),mx=Math.max(0,...f);if(mn===mx)mx=mn+1;
+  const bw=W/12;
+  return `<svg class="tspark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`+d.map((v,i)=>{
+    if(!isFinite(v)||Math.abs(v)<0.004)return "";const y0=H*(mx/(mx-mn)),y1=H*((mx-v)/(mx-mn));
+    return `<rect class="bar ${v<0?"dn":"up"}" x="${i*bw+1}" y="${Math.min(y0,y1)}" width="${bw-2}" height="${Math.max(1.2,Math.abs(y1-y0))}" rx="1.5" fill="${color}" opacity="${v<0?.55:.85}"/>`;}).join("")+`</svg>`;
+}
+function renderTiles(yk,R,F){
+  const y=state.years[yk], cat=tileCatalog(y), prevK=String(Number(yk)-1), py=state.years[prevK];
+  const pR=py?calcRechnung(py):null, pF=py?calcFinanzamt(state,prevK):null;
+  const ids=tileList().filter(id=>cat.some(c=>c.id===id));
+  const tiles=ids.map((id,ix)=>{
+    const t=cat.find(c=>c.id===id), d=tileData(t,y,R,F)||Array(12).fill(0);
+    let tot=sum(d); if(t.neg) tot=-tot;
+    const color=TILE_COLORS[ix%TILE_COLORS.length];
+    const type=t.type==="kwhU"?"int":t.type==="kmU"?"int":t.type;
+    const unit=t.type==="kwhU"?" kWh":t.type==="kmU"?" km":"";
+    let delta="";
+    if(py){const pd=tileData(t,py,pR,pF);if(pd){let pt=sum(pd);if(t.neg)pt=-pt;
+      if(Math.abs(pt)>0.004){const ch=(Math.abs(tot)-Math.abs(pt))/Math.abs(pt)*100;const up=ch>=0;
+        const good=t.pol===0?"":((up?1:-1)*t.pol>0?"good":"bad");
+        delta=`<span class="tdelta ${good}">${up?"▲":"▼"} ${fmtNum(0).format(Math.abs(ch))} % ggü. ${prevK}</span>`;}}}
+    const mAvg=d.filter(v=>Math.abs(v)>0.004);
+    const sub=mAvg.length?`Ø ${fmt((t.neg?-1:1)*sum(mAvg)/mAvg.length,type)}${unit} je Monat`:"noch keine Werte";
+    return `<div class="card kpi tile" style="--tc:${color}"><div class="l"><i style="background:${color}"></i><span class="tl">${esc(t.n)}</span></div>
+      <div class="v ${type==="eur"?signCls(tot):""}" data-cv="${isFinite(tot)?tot:""}" data-ct="${type}" data-cs="${unit}">${fmt(tot,type)}${unit}</div>
+      <div class="s">${sub}</div>${miniSpark(t.neg?d.map(v=>-v):d,color)}${delta}</div>`;
+  }).join("");
+  return `<div class="tilehead"><h2 class="sech">Kennzahlen ${yk}</h2><button type="button" class="btn sm" id="btnTiles">✎ Kacheln anpassen</button></div>
+    <div class="grid g-kpi">${tiles||`<div class="card muted">Keine Kacheln gewählt – „Kacheln anpassen“ tippen.</div>`}</div>`;
+}
+function openTilesDialog(yk){
+  const d=document.getElementById("dlgTiles"), y=state.years[yk];
+  let sel=tileList().slice();
+  const cat=tileCatalog(y);
+  const draw=()=>{
+    const chosen=sel.map(id=>cat.find(c=>c.id===id)).filter(Boolean);
+    const groups={};cat.forEach(c=>{if(!sel.includes(c.id)){const g=c.grp||"Standard";(groups[g]=groups[g]||[]).push(c);}});
+    d.innerHTML=`<h3>Kacheln anpassen</h3><div class="muted" style="font-size:13px;margin-bottom:10px">Reihenfolge mit ↑ ↓ ändern, mit ✕ entfernen, unten neue hinzufügen.</div>
+      <div class="tlist">${chosen.map((c,i)=>`<div class="titem"><span class="tn">${esc(c.n)}</span>
+        <button type="button" class="mini" data-tu="${i}" ${i===0?"disabled":""} aria-label="nach oben">↑</button>
+        <button type="button" class="mini" data-td="${i}" ${i===chosen.length-1?"disabled":""} aria-label="nach unten">↓</button>
+        <button type="button" class="mini del" data-tx="${i}" aria-label="entfernen">✕</button></div>`).join("")||`<div class="muted small">Noch keine Kachel gewählt.</div>`}</div>
+      <div class="muted small" style="margin:14px 0 6px;font-weight:650">Hinzufügen</div>
+      ${Object.entries(groups).map(([g,list])=>`<div class="tiny muted" style="margin:8px 0 4px">${esc(g)}</div><div class="tadd">${list.map(c=>`<button type="button" class="chip" data-ta="${esc(c.id)}">+ ${esc(c.n)}</button>`).join("")}</div>`).join("")}
+      <div class="optbox" style="margin-top:12px">Fehlt etwas, z. B. <b>Abschlagszahlungen</b>? Im Reiter <b>Rechnung</b> → „+ Eigene Zeile“ anlegen – sie erscheint dann hier.</div>
+      <div class="dlg-actions"><button type="button" class="btn" data-tr="1">Standard</button><button type="button" class="btn" data-tc="1">Abbrechen</button><button type="button" class="btn primary" data-ts="1">Übernehmen</button></div>`;
+    d.querySelectorAll("[data-tu]").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.tu;[sel[i-1],sel[i]]=[sel[i],sel[i-1]];draw();}));
+    d.querySelectorAll("[data-td]").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.td;[sel[i+1],sel[i]]=[sel[i],sel[i+1]];draw();}));
+    d.querySelectorAll("[data-tx]").forEach(b=>b.addEventListener("click",()=>{sel.splice(+b.dataset.tx,1);draw();}));
+    d.querySelectorAll("[data-ta]").forEach(b=>b.addEventListener("click",()=>{sel.push(b.dataset.ta);draw();}));
+    d.querySelector("[data-tr]").addEventListener("click",()=>{sel=TILE_DEFAULT.slice();draw();});
+    d.querySelector("[data-tc]").addEventListener("click",()=>d.close());
+    d.querySelector("[data-ts]").addEventListener("click",()=>{state.tiles=sel.slice();d.close();save();render();toast("Kacheln gespeichert");});
+  };
+  draw(); d.showModal();
+}
+/* ======================= RECHEN-LEISTE FÜR DIE HANDY-TASTATUR ======================= */
+/* Die Zahlen-Tastatur von Android hat oft kein „+“ – diese Leiste ergänzt die Rechenzeichen. */
+let calcTarget=null, calcHideT=0;
+function calcBarInit(){
+  const bar=document.getElementById("calcBar");
+  bar.innerHTML=[["+","+"],["−","-"],["×","*"],["÷","/"],["(","("],[")",")"],[",",","],["⌫","BS"],["✓","OK"]].map(([l,v])=>`<button type="button" data-ck="${v}" aria-label="${l==="⌫"?"Löschen":l==="✓"?"Fertig":l}">${l}</button>`).join("");
+  bar.addEventListener("pointerdown",e=>{if(e.target.closest("button"))e.preventDefault();});
+  bar.addEventListener("mousedown",e=>e.preventDefault());
+  bar.querySelectorAll("[data-ck]").forEach(b=>b.addEventListener("click",()=>{
+    const inp=calcTarget; if(!inp) return;
+    const k=b.dataset.ck;
+    if(k==="OK"){inp.blur();return;}
+    const s=inp.selectionStart??inp.value.length, e=inp.selectionEnd??inp.value.length;
+    if(k==="BS"){if(s===e&&s>0)inp.value=inp.value.slice(0,s-1)+inp.value.slice(e),inp.setSelectionRange(s-1,s-1);else{inp.value=inp.value.slice(0,s)+inp.value.slice(e);inp.setSelectionRange(s,s);}}
+    else{inp.value=inp.value.slice(0,s)+k+inp.value.slice(e);inp.setSelectionRange(s+k.length,s+k.length);}
+    inp.dispatchEvent(new Event("input",{bubbles:true}));
+    if(navigator.vibrate) try{navigator.vibrate(8);}catch(_){}
+  }));
+  const isCalc=t=>t&&t.matches&&t.matches("input[data-key]")&&t.dataset.type!=="int";
+  document.addEventListener("focusin",e=>{if(isCalc(e.target)&&ui().calcBar!==false){clearTimeout(calcHideT);calcTarget=e.target;bar.classList.add("show");calcPos();}});
+  document.addEventListener("focusout",e=>{if(e.target===calcTarget){calcHideT=setTimeout(()=>{if(document.activeElement!==calcTarget){bar.classList.remove("show");calcTarget=null;}},120);}});
+  if(window.visualViewport){visualViewport.addEventListener("resize",calcPos);visualViewport.addEventListener("scroll",calcPos);}
+}
+function calcPos(){
+  const bar=document.getElementById("calcBar"); if(!bar.classList.contains("show")) return;
+  const vv=window.visualViewport; let off=0;
+  if(vv) off=Math.max(0,window.innerHeight-(vv.height+vv.offsetTop));
+  bar.style.bottom=off+"px";
+}
+/* ======================= TEXTGRÖSSE ======================= */
+const ZOOMS=[["s","Normal",1],["m","Groß",1.12],["l","Sehr groß",1.25]];
+function applyZoom(){
+  let z=ui().zoom; if(!z) z=window.innerWidth<600?"m":"s";
+  const f=(ZOOMS.find(x=>x[0]===z)||ZOOMS[0])[2];
+  document.documentElement.style.setProperty("--uiz",f);
+  document.documentElement.dataset.zoom=z;
+}
 /* ======================= OBERFLÄCHE ======================= */
 const ICON={
   home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>',
@@ -1349,8 +1540,10 @@ function renderChrome(){
     <button type="button" data-a="import">${ICON.load}Sicherung aus OneDrive laden</button>
     <button type="button" data-a="print">${ICON.print}PDF für das Finanzamt</button><hr>
     <button type="button" data-a="del" style="color:var(--neg)">${ICON.trash}Jahr ${yk||""} löschen</button>
-    <div class="info">${cloudOn()?"Mit OneDrive verbunden – Änderungen werden automatisch gespeichert.":"Daten werden auf diesem Gerät gespeichert. Tipp: Unter „OneDrive &amp; Sicherung“ die automatische Speicherung einrichten."}</div>`;
+    <hr><div class="info" style="padding-bottom:2px">Textgröße</div><div class="zsel">${ZOOMS.map(([k,l])=>`<button type="button" data-z="${k}" class="${(ui().zoom||(window.innerWidth<600?"m":"s"))===k?"on":""}">${l}</button>`).join("")}</div>
+<div class="info">${cloudOn()?"Mit OneDrive verbunden – Änderungen werden automatisch gespeichert.":"Daten werden auf diesem Gerät gespeichert. Tipp: Unter „OneDrive &amp; Sicherung“ die automatische Speicherung einrichten."}</div>`;
   m.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>{m.classList.remove("open");menuAction(b.dataset.a);}));
+  m.querySelectorAll("[data-z]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();ui().zoom=b.dataset.z;save();applyZoom();render();document.getElementById("menu").classList.add("open");}));
 }
 function menuAction(a){
   if(a==="excel") openExportDialog();
@@ -1384,7 +1577,7 @@ function addYear(){
 }
 /* ---------- Haupt-Render ---------- */
 function render(){
-  applyTheme(); chartSize(); renderChrome();
+  applyTheme(); applyZoom(); chartSize(); renderChrome();
   const main=document.getElementById("main"), v=state.active.view, yk=curYear();
   main.innerHTML=`<div class="fadein" id="view"></div>`;
   const view=document.getElementById("view");
@@ -1449,12 +1642,7 @@ function renderOverview(view,yk){
           <div class="res"><span>Eingespeist</span><b>${fmt(T.verkauf,"int")} kWh</b></div>
         </div></div></div>
   </div>
-  <div class="grid g-kpi">
-    ${kpi("Gutschrift CoCharge",T.cocharge,"eur",C.pos)}
-    ${kpi("Kosten kWh",-T.kosten,"eur",C.neg)}
-    ${kpi("Ladevorgänge",T.sessions,"int",C.acc,"Ø "+fmt(T.guvLade,"eur")+" GuV je Vorgang")}
-    ${kpi("THG-Prämie (erwartet)",T.thg,"eur",C.acc2)}
-  </div>
+  ${renderTiles(yk,R,F)}
   <div class="grid g-2">
     <div class="card"><h2>GuV je Monat <span class="pill">Balken = Monat · Linie = kumuliert</span></h2>${barLine(R.guv,R.guvKum)}</div>
     <div class="card"><h2>Kumuliert nach THG &amp; Fahrzeugmiete</h2>${lines([{d:R.guvThgKum,c:"#34d399",n:"nach THG"},{d:R.guvMieteKum,c:"#f87171",n:"nach Miete"}])}</div>
@@ -1465,6 +1653,7 @@ function renderOverview(view,yk){
   const wb=document.getElementById("wBackup"); if(wb) wb.addEventListener("click",openBackupDlg);
   const wi=document.getElementById("wImport"); if(wi) wi.addEventListener("click",()=>document.getElementById("fileImport").click());
   const wc=document.getElementById("wCloud"); if(wc) wc.addEventListener("click",openBackupDlg);
+  const bt=document.getElementById("btnTiles"); if(bt) bt.addEventListener("click",()=>openTilesDialog(yk));
 }
 /* ---------- Erfassung (handyfreundlich, Monat für Monat) ---------- */
 function monthHasData(y,m){return INPUT_KEYS.some(k=>k!=="miete"&&String(y.rows[k][m]).trim()!=="")||(y.custom||[]).some(c=>String(c.vals[m]).trim()!=="");}
@@ -1488,9 +1677,9 @@ function renderEntry(view,yk){
       ${p.showSonstige?fld("sonstige",p.sonstigeLabel,"€","eur"):""}${p.showAuswaerts?fld("komplett","Kosten Mercedes Me komplett","€","eur"):""}</div></div>
     <div class="fgroup"><h3>Fahrzeug</h3><div class="fields">
       ${fld("miete","Miete Mercedes","€","eur")}${fld("sonder","Sonderzahlung Miete/Reparatur","€","eur")}${p.showKm?fld("km","Gefahrene km","km","int"):""}</div></div>
-    ${(y.custom||[]).length?`<div class="fgroup"><h3>Eigene Zeilen</h3><div class="fields">${y.custom.map((c,i)=>fld("cu"+i,(c.name+" "+KIND_SYM[c.kind]).trim(),c.kind==="info"?"":"€",c.kind==="info"?"num":"eur")).join("")}</div></div>`:""}
+    ${(y.custom||[]).length?`<div class="fgroup"><h3>Eigene Zeilen</h3><div class="fields">${y.custom.map((c,i)=>fld("cu"+i,(c.name+" "+KIND_SYM[c.kind]).trim(),cuType(c)==="num"?"":"€",cuType(c))).join("")}</div></div>`:""}
     ${y.fa.length?`<div class="fgroup"><h3>Betriebsausgaben (Finanzamt)</h3><div class="fields">${y.fa.map((r,i)=>fld("fa"+i,r.name,"€","eur")).join("")}</div></div>`:""}
-    <div class="muted" style="font-size:12px;margin-top:8px">Tipp: Rechnungen wie <b>290+496</b> sind möglich (am Handy ggf. Tastatur mit „+“ nutzen).</div>
+    <div class="muted" style="font-size:12px;margin-top:8px">Tipp: Rechnungen wie <b>290+496</b> sind möglich – die Rechenzeichen + − × ÷ erscheinen am Handy in der Leiste über der Tastatur.</div>
   </div>
   <div class="card sticky-res"><h2>Ergebnis ${MONTHS[m]}</h2><div class="res-list" id="mres"></div></div></div>`;
   view.querySelectorAll(".mchip").forEach(b=>b.addEventListener("click",()=>{state.active.month=Number(b.dataset.m);save();render();}));
@@ -1646,7 +1835,7 @@ function renderRechnung(view,yk){
   view.innerHTML=h;
   const tbl=document.getElementById("tbl");
   const typeMap={kwh:"kwh",pub:"kwh",priv:"kwh",pv:"kwh",verkauf:"kwh",eigen:"pct",sessions:"int",km:"int"};
-  CU.forEach((c,i)=>{if(c.kind==="info")typeMap["cu"+i]="num";});
+  CU.forEach((c,i)=>{if(cuType(c)==="num")typeMap["cu"+i]="num";});
   const update=()=>{const R=calcRechnung(y);R.cust.forEach((a,i)=>R.T["cu"+i]=sum(a));fillOutputs(tbl,R,typeMap);};
   wireInputs(tbl,y,update); update(); wireParams(view,yk); wireLabelEdits(view,y); wireCustom(view,yk);
 }
@@ -1772,7 +1961,7 @@ function renderCompare(view){
 }
 /* ======================= DIAGRAMME (SVG) ======================= */
 let CW=640,CH=290,PL=62,PR=12,PT=16,PB=50;
-function chartSize(){const s=window.innerWidth<600;CW=s?380:640;CH=s?270:290;PL=s?54:62;}
+function chartSize(){const s=window.innerWidth/(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--uiz"))||1)<600;CW=s?380:640;CH=s?270:290;PL=s?54:62;}
 let gid=0;
 function scale(vals){
   const f=vals.filter(isFinite);
@@ -1922,6 +2111,7 @@ window.addEventListener("resize",()=>{const s=window.innerWidth<600;if(s!==lastS
 document.getElementById("btnBackup").addEventListener("click",openBackupDlg);
 if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 window.addEventListener("resize",fitSoon);
+calcBarInit();
 render(); save();
 cloudInit();
 document.addEventListener("visibilitychange",()=>{
